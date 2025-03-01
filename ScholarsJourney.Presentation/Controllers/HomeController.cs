@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using ScholarsJourney.Models;
+using ScholarsJourney.Presentation.Models;
 
-namespace ScholarsJourney.Controllers;
+namespace ScholarsJourney.Presentation.Controllers;
 
 public class HomeController : Controller
 {

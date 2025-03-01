@@ -1,4 +1,4 @@
-namespace ScholarsJourney.Models;
+namespace ScholarsJourney.Presentation.Models;
 
 public class ErrorViewModel
 {
