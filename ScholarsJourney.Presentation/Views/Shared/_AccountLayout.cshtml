@@ -1,0 +1,19 @@
+@{
+var stylesheet = ViewData["Stylesheet"]?.ToString()?.Trim();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Scholar's Journey - @ViewData["Title"]</title>
+   <link rel="stylesheet" href="~/css/@(stylesheet).css" asp-append-version="true">
+</head>
+
+<body>
+   <div class="container">
+      @RenderBody()
+   </div>
+</body>

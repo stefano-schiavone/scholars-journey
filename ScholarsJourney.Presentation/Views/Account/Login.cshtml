@@ -1,0 +1,23 @@
+@model ScholarsJourney.Presentation.Models.LoginViewModel
+
+@{
+Layout = "~/Views/Shared/_AccountLayout.cshtml";
+ViewData["Title"] = "Login";
+ViewData["Stylesheet"] = "loginStyle";
+}
+
+<div class="image-section">
+   <h2>PUT THINGS INTO PERSPECTIVE</h2>
+</div>
+<div class="form-section">
+   <h1>Login to your Account</h1>
+   <p>
+      Don't have an account?
+      <a asp-action="Register" asp-controller="Account" style="color: #6a5acd">Create an account</a>
+   </p>
+   <form asp-action="Login" method="post">
+      <input type="email" placeholder="Email" asp-for="Email" required />
+      <input type="password" placeholder="Enter your password" asp-for="Password" required />
+      <button type="submit">Login</button>
+   </form>
+</div>

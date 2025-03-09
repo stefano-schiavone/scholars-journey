@@ -1,0 +1,27 @@
+@model ScholarsJourney.Presentation.Models.RegisterViewModel
+
+@{
+Layout = "~/Views/Shared/_AccountLayout.cshtml";
+ViewData["Title"] = "Register";
+ViewData["Stylesheet"] = "registerStyle";
+}
+
+<div class="image-section">
+   <h2>PUT THINGS INTO PERSPECTIVE</h2>
+</div>
+<div class="form-section">
+   <h1>Create an Account</h1>
+   <p>
+      Already have an account?
+      <a asp-action="Login" asp-controller="Account" style="color: #6a5acd">Log in</a>
+   </p>
+   <form asp-action="Register" method="post">
+      <div class="form-group">
+         <input type="text" placeholder="First Name" asp-for="Name" required />
+         <input type="text" placeholder="Last Name" asp-for="LastName" required />
+      </div>
+      <input type="email" placeholder="Email" asp-for="Email" required />
+      <input type="password" placeholder="Enter your password" asp-for="Password" required />
+      <button type="submit">Create Account</button>
+   </form>
+</div>
