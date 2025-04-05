@@ -1,38 +1,65 @@
-using Microsoft.AspNetCore.HttpsPolicy;
-using Microsoft.Extensions.DependencyInjection;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using ScholarsJourney.Business;
 using ScholarsJourney.Data;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// For HTTPS redirection, set the HTTPS port explicitly (e.g., 443):
-/* builder.Services.Configure<HttpsRedirectionOptions>(options => */
-/* { */
-/*     options.HttpsPort = 443;  // default HTTPS port for production */
-/* }); */
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
 // For sessions
-builder.Services.AddSession();
+builder.Services.AddSession(); // Session services
 
+builder.Services.AddSingleton<IConfiguration>(builder.Configuration);
+
+// Database and User Services
 builder.Services.AddDbContext<ApplicationDbContext>();
-
-// Register PasswordHasher as the implementation for IPasswordHasher
 builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
-
-// Register AuthenticationService
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
-
-// Register IUserRepository with its concrete implementation (UserRepository)
+builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
-// Other services like repositories, etc.
-var app = builder.Build();
+// Subject Services and Repos
+builder.Services.AddScoped<ISubjectService, SubjectService>();
+builder.Services.AddScoped<ISubjectRepository, SubjectRepository>();
 
-// For sessions
-app.UseSession();
+// Milestone Services and Repos
+builder.Services.AddScoped<IMilestoneService, MilestoneService>();
+builder.Services.AddScoped<IMilestoneRepository, MilestoneRepository>();
+
+// Logging to file
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console() // Logs to console
+    .WriteTo.File("Logs/errors.log", rollingInterval: RollingInterval.Day) // Logs to a file
+    .CreateLogger();
+
+builder.Logging.ClearProviders();
+builder.Logging.AddSerilog();
+
+// Configure JWT authentication
+builder
+    .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.RequireHttpsMetadata = builder.Environment.IsDevelopment() ? false : true; // Adjust for prod
+        options.SaveToken = true;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"], // Accessing Configuration via builder.Configuration
+            ValidAudience = builder.Configuration["Jwt:Audience"], // Accessing Configuration via builder.Configuration
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!) // Accessing Configuration via builder.Configuration
+            ),
+        };
+    });
+
+var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -45,13 +72,18 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthorization();
+app.UseSession();
+
+// Authentication and Authorization middleware
+app.UseAuthentication(); // Ensure authentication middleware is first
+app.UseAuthorization(); // Authorization middleware
 
 app.MapStaticAssets();
 
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Account}/{action=Login}/{id?}")
+app.MapControllerRoute(name: "default", pattern: "{controller=Account}/{action=Login}/{id?}")
     .WithStaticAssets();
+
+// Add middleware for exception handling
+app.UseMiddleware<ExceptionMiddleware>();
 
 app.Run();

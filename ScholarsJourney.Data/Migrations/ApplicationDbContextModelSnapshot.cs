@@ -34,8 +34,8 @@ namespace ScholarsJourney.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<DateTime>("Time")
-                        .HasColumnType("datetime2");
+                    b.Property<TimeSpan>("Time")
+                        .HasColumnType("time");
 
                     b.HasKey("MilestoneID");
 
@@ -66,17 +66,12 @@ namespace ScholarsJourney.Data.Migrations
                     b.Property<int>("SubjectID")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("Time")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("UserID")
-                        .HasColumnType("int");
+                    b.Property<TimeSpan>("Time")
+                        .HasColumnType("time");
 
                     b.HasKey("SessionID");
 
                     b.HasIndex("SubjectID");
-
-                    b.HasIndex("UserID");
 
                     b.ToTable("Session");
                 });
@@ -136,10 +131,12 @@ namespace ScholarsJourney.Data.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("PasswordHash")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("UserID");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.ToTable("User");
                 });
@@ -149,18 +146,10 @@ namespace ScholarsJourney.Data.Migrations
                     b.HasOne("Subject", "Subject")
                         .WithMany("Sessions")
                         .HasForeignKey("SubjectID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.HasOne("User", "User")
-                        .WithMany("Sessions")
-                        .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Subject");
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Subject", b =>
@@ -194,8 +183,6 @@ namespace ScholarsJourney.Data.Migrations
 
             modelBuilder.Entity("User", b =>
                 {
-                    b.Navigation("Sessions");
-
                     b.Navigation("Subjects");
                 });
 #pragma warning restore 612, 618

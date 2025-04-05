@@ -1,79 +1,67 @@
-﻿@{
+﻿@model SubjectViewModel
+
+@{
 ViewData["Title"] = "[Milestone]";
 }
 
-<!-- Clock section -->
-<section></section>
-<!-- Milestone section -->
-<article></article>
-<!-- Session logs -->
-<section id="session-logs-section">
-   <table>
-      <thead>
+<aside>
+   <nav>
+      <button id="newMilestone-button" class="nav-hover">
+         <!-- TODO: Add logo before text like ChatGPT -->
+         New Subject
+      </button>
+      <h3>Subjects</h3>
+      <ul>
+         @foreach (var subject in Model.Subjects)
+         {
+         var isSelected = subject.SubjectID == Model.SelectedSubjectID;
+         <li class="nav-hover@(isSelected ? " selected" : "" ) subject-item" data-href="@Url.Action("Index", "Home" ,
+            new { subjectId=subject.SubjectID })">
+            @subject.Title
+         </li>
+         }
+      </ul>
+   </nav>
+</aside>
+<main>
+   <!-- Clock section -->
+   <section></section>
+   <!-- Milestone section -->
+   <article></article>
+   <!-- Session logs -->
+   <section id="session-logs-section">
+      <table>
+         <thead>
+            <tr>
+               <th>Session nº</th>
+               <th>Time</th>
+               <th>Breaks</th>
+               <th>Date</th>
+               <th>Description</th>
+            </tr>
+         </thead>
+         @if(Model.SelectedSubjectSessions == null){
+            Model.SelectedSubjectSessions = new List<SessionDTO>();
+         }
+         @foreach(var session in Model.SelectedSubjectSessions){
          <tr>
-            <th>Session nº</th>
-            <th>Time</th>
-            <th>Breaks</th>
-            <th>Date</th>
-            <th>Description</th>
+            <td>@session?.SessionNumber</td>
+            <td>@session?.Time</td>
+            <td>@session?.NumberOfBreaks</td>
+            <td>@session?.Date</td>
+            <td>@session?.Description</td>
          </tr>
-      </thead>
-      <tr>
-         <td>3</td>
-         <td>04:22:40</td>
-         <td>6</td>
-         <td>05/01/2025</td>
-         <td>Finished exercises for derivatives</td>
-      </tr>
-      <tr>
-         <td>2</td>
-         <td>02:20:04</td>
-         <td>4</td>
-         <td>04/01/2025</td>
-         <td>Started exercises for derivatives</td>
-      </tr>
-      <tr>
-         <td>1</td>
-         <td>03:43:10</td>
-         <td>3</td>
-         <td>21/12/2024</td>
-         <td>Studied derivatives theory</td>
-      </tr>
-      <tr>
-         <td>1</td>
-         <td>03:43:10</td>
-         <td>3</td>
-         <td>21/12/2024</td>
-         <td>Studied derivatives theory</td>
-      </tr>
-      <tr>
-         <td>1</td>
-         <td>03:43:10</td>
-         <td>3</td>
-         <td>21/12/2024</td>
-         <td>Studied derivatives theory</td>
-      </tr>
-      <tr>
-         <td>1</td>
-         <td>03:43:10</td>
-         <td>3</td>
-         <td>21/12/2024</td>
-         <td>Studied derivatives theory</td>
-      </tr>
-      <tr>
-         <td>1</td>
-         <td>03:43:10</td>
-         <td>3</td>
-         <td>21/12/2024</td>
-         <td>Studied derivatives theory</td>
-      </tr>
-      <tr>
-         <td>1</td>
-         <td>03:43:10</td>
-         <td>3</td>
-         <td>21/12/2024</td>
-         <td>Studied derivatives theory</td>
-      </tr>
-      <!-- More rows -->
-   </table>
-</section>
+         }
+      </table>
+   </section>
+</main>
+<script>
+   document.querySelectorAll(".subject-item").forEach(item => {
+      item.addEventListener("click", () => {
+         const href = item.getAttribute("data-href");
+         if (href) {
+            window.location.href = href;
+         }
+      });
+   });
+</script>

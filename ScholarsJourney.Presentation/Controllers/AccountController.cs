@@ -1,15 +1,23 @@
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using ScholarsJourney.Presentation.Models;
 
 namespace ScholarsJourney.Presentation.Controllers;
+
 public class AccountController : Controller
 {
     private readonly IAuthenticationService _authService;
+    private readonly IUserService _userService;
+    private readonly IConfiguration _configuration;
 
-    public AccountController(IAuthenticationService authService)
+    public AccountController(
+        IAuthenticationService authService,
+        IUserService userService,
+        IConfiguration configuration
+    )
     {
         this._authService = authService;
+        this._userService = userService;
+        this._configuration = configuration;
     }
 
     [HttpGet]
@@ -21,23 +29,38 @@ public class AccountController : Controller
     [HttpPost]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
-        // TODO: Implement
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
         var result = await _authService.AuthenticateUserAsync(model.Email, model.Password);
-        if (result.Success)
+        if (!result.Success)
         {
-            // Log in the user and redirect
-            return RedirectToAction("Index", "Home");
+            // Show login failure message
+            ModelState.AddModelError(result.Key, result.Message);
+
+            return View(model);
         }
         else
         {
-            // Show login failure message
-            ModelState.AddModelError("", "Invalid login attempt.");
-            return View(model);
+            // Log in the user and redirect
+            // Generate JWT token
+            var token = await _authService.GenerateJwtTokenAsync(result.User!); // I know .User isnt null because it is always assigned when the operation is a success
+
+            // Set the token in a cookie or send it in the response
+            Response.Cookies.Append(
+                "AuthToken",
+                token,
+                new CookieOptions
+                {
+                    HttpOnly = true, // Prevent client-side access
+                    Secure = false, // Set to true in production
+                    SameSite = SameSiteMode.Strict,
+                }
+            );
+
+            return RedirectToAction("Index", "Home");
         }
     }
 
@@ -56,14 +79,29 @@ public class AccountController : Controller
         }
 
         // Create a user in database
-        var result = await _authService.CreateUserAsync(model.Name, model.LastName, model.Email, model.Password);
-        HttpContext.Session.SetString("User", model.Email);
-        return RedirectToAction("Index", "Home");
+        AuthResult result = await _authService.CreateUserAsync(
+            model.Name,
+            model.LastName,
+            model.Email,
+            model.Password
+        );
+        if (result.Success)
+        {
+            // Create session
+            HttpContext.Session.SetString("User", model.Email);
+            return RedirectToAction("Index", "Home");
+        }
+        else
+        {
+            ModelState.AddModelError(result.Key, result.Message);
+            return View(model);
+        }
     }
 
     public IActionResult Logout()
     {
-        HttpContext.Session.Remove("User");
+        // Clear the cookie when the user logs out
+        Response.Cookies.Delete("AuthToken");
         return RedirectToAction("Login");
     }
 }

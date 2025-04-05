@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 public class Subject
 {
     public int SubjectID { get; set; }
+
     [MaxLength(50)]
     public required string Title { get; set; }
 
@@ -15,5 +16,5 @@ public class Subject
     public required Milestone Milestone { get; set; }
 
     // Navigation property for the Session (one-to-many)
-    public required ICollection<Session> Sessions { get; set; }
+    public ICollection<Session> Sessions { get; set; } = new List<Session>();
 }

@@ -4,13 +4,27 @@
 Layout = "~/Views/Shared/_AccountLayout.cshtml";
 ViewData["Title"] = "Register";
 ViewData["Stylesheet"] = "registerStyle";
+
+// Extract general error message if any (Key == "")
+string generalErrorMessage = ViewData.ModelState
+.Where(e => string.IsNullOrEmpty(e.Key))
+.SelectMany(e => e.Value.Errors)
+.Select(e => e.ErrorMessage)
+.FirstOrDefault();
+
+// Get email error if it exists
+string emailError = "Email";
+if (ViewData.ModelState.TryGetValue("Email", out var emailState) && emailState.Errors.Count > 0)
+{
+emailError = emailState.Errors[0].ErrorMessage;
+}
 }
 
 <div class="image-section">
    <h2>PUT THINGS INTO PERSPECTIVE</h2>
 </div>
 <div class="form-section">
-   <h1>Create an Account</h1>
+   <h1>@(string.IsNullOrEmpty(generalErrorMessage) ? "Create an Account" : generalErrorMessage)</h1>
    <p>
       Already have an account?
       <a asp-action="Login" asp-controller="Account" style="color: #6a5acd">Log in</a>
@@ -20,7 +34,7 @@ ViewData["Stylesheet"] = "registerStyle";
          <input type="text" placeholder="First Name" asp-for="Name" required />
          <input type="text" placeholder="Last Name" asp-for="LastName" required />
       </div>
-      <input type="email" placeholder="Email" asp-for="Email" required />
+      <input type="email" asp-for="Email" placeholder="@emailError" required />
       <input type="password" placeholder="Enter your password" asp-for="Password" required />
       <button type="submit">Create Account</button>
    </form>

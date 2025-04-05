@@ -2,13 +2,15 @@ using Microsoft.EntityFrameworkCore;
 
 public class ApplicationDbContext : DbContext
 {
-    public DbSet<User> User { get; set; }
-    public DbSet<Session> Session { get; set; }
-    public DbSet<Subject> Subject { get; set; }
-    public DbSet<Milestone> Milestone { get; set; }
+    public DbSet<User> User { get; set; } = null!;
+    public DbSet<Session> Session { get; set; } = null!;
+    public DbSet<Subject> Subject { get; set; } = null!;
+    public DbSet<Milestone> Milestone { get; set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder options)
     {
-        options.UseSqlServer("Server=mssqlstud.fhict.local;Database=dbi558150_sjourney;User Id=dbi558150_sjourney;Password=12345;TrustServerCertificate=True;");
+        options.UseSqlServer(
+            "Server=mssqlstud.fhict.local;Database=dbi558150_sjourney;User Id=dbi558150_sjourney;Password=12345;TrustServerCertificate=True;"
+        );
     }
 }
