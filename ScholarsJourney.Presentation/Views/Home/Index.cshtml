@@ -1,12 +1,12 @@
 ﻿@model SubjectViewModel
-
+@Html.AntiForgeryToken()
 @{
-ViewData["Title"] = "[Milestone]";
+ViewData["Title"] = "[Subject] - [Milestone.Name]";
 }
 
 <aside>
    <nav>
-      <button id="newMilestone-button" class="nav-hover">
+      <button id="newSubject-button" class="nav-hover">
          <!-- TODO: Add logo before text like ChatGPT -->
          New Subject
       </button>
@@ -24,10 +24,39 @@ ViewData["Title"] = "[Milestone]";
    </nav>
 </aside>
 <main>
-   <!-- Clock section -->
-   <section></section>
-   <!-- Milestone section -->
-   <article></article>
+   <section id="content">
+      <!-- Mlestone card -->
+      <article id="milestone-card">
+         <div id="milestone-header">
+            <h2>Climbing Mount Everest</h2>
+            <span>@Model.MilestoneTime hours</span>
+         </div>
+         <img
+            src="@Model.ImagePath"
+            alt="Milestone-image 512x208"
+            class="milestone-img"
+         />
+         <div class="progress-info">
+            @{
+    var roundedProgress = Math.Round(Model.ProgressPercentage, 1);
+}
+<span>@roundedProgress%</span>
+<div class="progress-bar">
+    <div class="progress-fill" style="width:@($"{Math.Round(roundedProgress)}%")"></div>
+</div>
+         </div>
+      </article>
+      <!-- Clock box -->
+      <article class="clock-box">
+         <span class="timer-display">00:00:00</span>
+         <div class="timer-controls">
+            <button class="clock-btn">▶️</button>
+            <button class="clock-btn">⏸️</button>
+            <button class="clock-btn">⏹️</button>
+            <button class="clock-btn">⛶</button>
+         </div>
+      </article>
+    </section>
    <!-- Session logs -->
    <section id="session-logs-section">
       <table>
@@ -46,22 +75,66 @@ ViewData["Title"] = "[Milestone]";
          @foreach(var session in Model.SelectedSubjectSessions){
          <tr>
             <td>@session?.SessionNumber</td>
-            <td>@session?.Time</td>
+            <td>@TimeSpan.FromSeconds(session!.TimeInSeconds).ToString(@"hh\:mm\:ss")</td>
             <td>@session?.NumberOfBreaks</td>
-            <td>@session?.Date</td>
+            <td>@session?.Date.ToString("dd/MM/yyyy")</td>
             <td>@session?.Description</td>
          </tr>
          }
       </table>
    </section>
 </main>
-<script>
-   document.querySelectorAll(".subject-item").forEach(item => {
-      item.addEventListener("click", () => {
-         const href = item.getAttribute("data-href");
-         if (href) {
-            window.location.href = href;
-         }
-      });
-   });
-</script>
+<div id="popup-overlay" class="hidden">
+    <div class="popup-box">
+       <h2>Add a New Subject</h2>
+       <form
+          asp-action="CreateSubject"
+          asp-controller="Home"
+          method="post"
+       >
+          <label for="subjectTitle">Subject Title</label>
+          <input
+             type="text"
+             id="subjectTitle"
+             name="subjectTitle"
+             placeholder="Enter subject title"
+             required
+          />
+          <label for="milestoneName">Milestone Name</label>
+          <input
+             type="text"
+             id="chooseMilestone"
+             name="milestoneName"
+             placeholder="Choose milestone name"
+             required
+          />
+          <button type="submit">Add Subject</button>
+       </form>
+       <button id="popup-close-btn">X</button>
+    </div>
+</div>
+<div id="session-popup-overlay" class="hidden">
+    <div class="popup-box">
+        <h2>End Session</h2>
+        <form id="end-session-form" method="post" asp-action="EndSession" asp-controller="Home">
+         <input type="hidden" id="subjectID" name="SubjectID" value="@Model.SelectedSubjectID" />
+         <input type="hidden" id="timeInSeconds" name="TimeInSeconds" />
+            <label for="sessionTime">Session Time</label>
+            <input type="text" id="sessionTime" name="sessionTime" readonly />
+
+            <label for="numberOfBreaks">Breaks Taken</label>
+            <input type="number" id="numberOfBreaks" name="NumberOfBreaks" readonly />
+
+            <label for="sessionDescription">Session Description</label>
+            <input
+                type="text"
+                id="sessionDescription"
+                name="Description"
+                placeholder="Describe your session..."
+                required
+            />
+            <button type="submit">End Session</button>
+        </form>
+        <button id="session-popup-close-btn">X</button>
+    </div>
+</div>

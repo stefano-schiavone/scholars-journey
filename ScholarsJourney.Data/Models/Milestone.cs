@@ -6,7 +6,8 @@ public class Milestone
 
     [MaxLength(200)]
     public required string Name { get; set; }
-    public TimeSpan Time { get; set; }
+    public int Time { get; set; }
+    public string ImagePath { get; set; }
 
     // Navigation property for foreign keys
     public ICollection<Subject> Subjects { get; set; } = new List<Subject>();

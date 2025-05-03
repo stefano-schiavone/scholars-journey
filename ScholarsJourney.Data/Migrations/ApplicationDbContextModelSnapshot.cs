@@ -29,13 +29,17 @@ namespace ScholarsJourney.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MilestoneID"));
 
+                    b.Property<string>("ImagePath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<TimeSpan>("Time")
-                        .HasColumnType("time");
+                    b.Property<int>("Time")
+                        .HasColumnType("int");
 
                     b.HasKey("MilestoneID");
 
@@ -66,8 +70,8 @@ namespace ScholarsJourney.Data.Migrations
                     b.Property<int>("SubjectID")
                         .HasColumnType("int");
 
-                    b.Property<TimeSpan>("Time")
-                        .HasColumnType("time");
+                    b.Property<long>("TimeInSeconds")
+                        .HasColumnType("bigint");
 
                     b.HasKey("SessionID");
 

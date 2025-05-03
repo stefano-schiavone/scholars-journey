@@ -1,6 +1,6 @@
 public interface ISubjectRepository
 {
-    Task CreateSubjectAsync(Subject newSubject);
+    Task<int> CreateSubjectAsync(Subject newSubject);
     Task<Subject?> GetSubjectAsync(int subjectID);
     Task DeleteSubjectAsync(int subjectID);
     Task UpdateSubjectAsync(Subject subject);

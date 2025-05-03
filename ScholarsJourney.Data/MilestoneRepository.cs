@@ -14,12 +14,13 @@ public class MilestoneRepository : IMilestoneRepository
         _context = context;
     }
 
-    public async Task CreateMilestoneAsync(Milestone newMilestone)
+    public async Task<int> CreateMilestoneAsync(Milestone newMilestone)
     {
         try
         {
             await _context.Milestone.AddAsync(newMilestone);
             await _context.SaveChangesAsync();
+            return newMilestone.MilestoneID;
         }
         // Catch an exception for CRUD operations on DB
         catch (DbUpdateException ex)
@@ -27,9 +28,9 @@ public class MilestoneRepository : IMilestoneRepository
             throw new DbUpdateException($"An error occurred while saving the milestone: {ex}");
         }
         // Catch general Sql exceptions (errors during connections, ...)
-        catch (SqlException)
+        catch (SqlException ex)
         {
-            throw new InvalidOperationException("Database is unavailable. Please try again later.");
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
         }
     }
 
@@ -40,9 +41,9 @@ public class MilestoneRepository : IMilestoneRepository
             return await _context.Milestone.FindAsync(milestoneID);
         }
         // Catch general Sql exceptions (errors during connections, ...)
-        catch (SqlException)
+        catch (SqlException ex)
         {
-            throw new InvalidOperationException("Database is unavailable. Please try again later.");
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
         }
     }
 
@@ -53,9 +54,9 @@ public class MilestoneRepository : IMilestoneRepository
             return await _context.Milestone.ToListAsync() ?? new List<Milestone>();
         }
         // Catch general Sql exceptions (errors during connections, ...)
-        catch (SqlException)
+        catch (SqlException ex)
         {
-            throw new InvalidOperationException("Database is unavailable. Please try again later.");
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
         }
     }
 
@@ -76,9 +77,9 @@ public class MilestoneRepository : IMilestoneRepository
             throw new DbUpdateException($"An error occurred while saving the milestone: {ex}");
         }
         // Catch general Sql exceptions (errors during connections, ...)
-        catch (SqlException)
+        catch (SqlException ex)
         {
-            throw new InvalidOperationException("Database is unavailable. Please try again later.");
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
         }
     }
 
@@ -95,9 +96,9 @@ public class MilestoneRepository : IMilestoneRepository
             throw new DbUpdateException($"An error occurred while saving the milestone: {ex}");
         }
         // Catch general Sql exceptions (errors during connections, ...)
-        catch (SqlException)
+        catch (SqlException ex)
         {
-            throw new InvalidOperationException("Database is unavailable. Please try again later.");
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
         }
     }
 }

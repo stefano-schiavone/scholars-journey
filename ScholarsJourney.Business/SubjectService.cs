@@ -1,43 +1,42 @@
 namespace ScholarsJourney.Business;
 
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 public class SubjectService : ISubjectService
 {
     private readonly ISubjectRepository _subjectRepository;
     private readonly IUserRepository _userRepository;
     private readonly IMilestoneRepository _milestoneRepository;
-    private readonly ILogger<SubjectService> _logger;
 
     public SubjectService(
         ISubjectRepository subjectRepository,
         IUserRepository userRepository,
-        IMilestoneRepository milestoneRepository,
-        ILogger<SubjectService> logger
+        IMilestoneRepository milestoneRepository
     )
     {
         this._subjectRepository = subjectRepository;
         this._userRepository = userRepository;
         this._milestoneRepository = milestoneRepository;
-        this._logger = logger;
     }
 
-    public async Task CreateSubjectAsync(int subjectID, string title, int userID, int milestoneID)
+    public async Task<SubjectServiceResponse> CreateSubjectAsync(
+        int subjectID,
+        string title,
+        int userID,
+        int milestoneID
+    )
     {
         try
         {
             User? user = await _userRepository.GetUserAsync(userID);
             if (user == null)
             {
-                _logger.LogError($"User {userID} was not found");
                 throw new InvalidOperationException("User doesn't exist");
             }
 
             Milestone? milestone = await _milestoneRepository.GetMilestoneAsync(milestoneID);
             if (milestone == null)
             {
-                _logger.LogError($"Milestone {milestoneID} was not found");
                 throw new InvalidOperationException("Milestone doesn't exist");
             }
 
@@ -51,18 +50,17 @@ public class SubjectService : ISubjectService
                 Milestone = milestone,
             };
 
-            await _subjectRepository.CreateSubjectAsync(newSubject);
+            subjectID = await _subjectRepository.CreateSubjectAsync(newSubject);
+
+            return new SubjectServiceResponse { Success = true, SubjectID = subjectID };
         }
         catch (DbUpdateException ex)
         {
-            _logger.LogError(ex, $"Error while creating a new subject: {ex.Message}");
-            // I just need to throw these exceptions, the middleware will handle them.
-            throw new DbUpdateException($"Error while deleting subject");
+            throw new InvalidOperationException(ex.Message);
         }
         catch (InvalidOperationException ex)
         {
-            _logger.LogError(ex, $"Error while creating a new subject: {ex.Message}");
-            throw new InvalidOperationException($"Database unavailable at the moment.");
+            throw new InvalidOperationException(ex.Message);
         }
     }
 
@@ -82,30 +80,30 @@ public class SubjectService : ISubjectService
                 Title = subject.Title,
                 UserID = subject.UserID,
                 MilestoneID = subject.MilestoneID,
+                ProgressPercentage = await CalculateProgressPercentageAsync(subject.SubjectID),
             };
         }
         catch (InvalidOperationException ex)
         {
-            _logger.LogError(ex, $"Error while fetching the subject {subjectID}: {ex.Message}");
-            throw new InvalidOperationException($"Database unavailable at the moment.");
+            throw new InvalidOperationException(ex.Message);
         }
     }
 
-    public async Task DeleteSubjectAsync(int subjectID)
+    public async Task<SubjectServiceResponse> DeleteSubjectAsync(int subjectID)
     {
         try
         {
             await _subjectRepository.DeleteSubjectAsync(subjectID);
+
+            return new SubjectServiceResponse { Success = true };
         }
         catch (DbUpdateException ex)
         {
-            _logger.LogError(ex, $"Error while deleting subject {subjectID}: {ex.Message}");
-            throw new DbUpdateException($"Error while deleting subject");
+            throw new InvalidOperationException(ex.Message);
         }
         catch (InvalidOperationException ex)
         {
-            _logger.LogError(ex, $"Error while deleting subject {subjectID}: {ex.Message}");
-            throw new InvalidOperationException($"Database unavailable at the moment.");
+            throw new InvalidOperationException(ex.Message);
         }
     }
 
@@ -120,7 +118,7 @@ public class SubjectService : ISubjectService
                 {
                     SubjectID = s.SubjectID,
                     SessionNumber = s.SessionNumber,
-                    Time = s.Time,
+                    TimeInSeconds = s.TimeInSeconds,
                     NumberOfBreaks = s.NumberOfBreaks,
                     Date = s.Date,
                     Description = s.Description,
@@ -136,11 +134,41 @@ public class SubjectService : ISubjectService
         }
         catch (InvalidOperationException ex)
         {
-            _logger.LogError(
-                ex,
-                $"Error while fetching all sessions from subject {subjectID}: {ex.Message}"
-            );
-            throw new InvalidOperationException($"Database unavailable at the moment.");
+            throw new InvalidOperationException(ex.Message);
         }
     }
+
+    // Create a method to calculate the progress percentage. Its done by taking the sum of all session times and dividing it by the total time of the subject milestone
+    public async Task<double> CalculateProgressPercentageAsync(int subjectID)
+{
+    try
+    {
+        // Fetch the subject and its associated milestone
+        Subject? subject = await _subjectRepository.GetSubjectAsync(subjectID);
+        if (subject == null)
+        {
+            throw new InvalidOperationException("Subject doesn't exist");
+        }
+
+        Milestone? milestone = subject.Milestone;  // Milestone is directly linked to Subject
+        if (milestone == null)
+        {
+            throw new InvalidOperationException("Milestone doesn't exist for this subject");
+        }
+
+        // Calculate total time from sessions in seconds (each session has time in seconds)
+        List<Session> sessions = await _subjectRepository.GetSubjectSessionsAsync(subjectID);
+        double totalTimeInSeconds = sessions.Sum(s => s.TimeInSeconds);
+
+        // Convert milestone time from hours to seconds for comparison
+        double totalMilestoneTimeInSeconds = milestone.Time * 3600;  // Convert hours to seconds
+
+        // Calculate progress percentage
+        return (totalTimeInSeconds / totalMilestoneTimeInSeconds) * 100.0;
+    }
+    catch (InvalidOperationException ex)
+    {
+        throw new InvalidOperationException(ex.Message);
+    }
+}
 }

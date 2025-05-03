@@ -30,6 +30,10 @@ builder.Services.AddScoped<ISubjectRepository, SubjectRepository>();
 builder.Services.AddScoped<IMilestoneService, MilestoneService>();
 builder.Services.AddScoped<IMilestoneRepository, MilestoneRepository>();
 
+// Session Services and Repos
+builder.Services.AddScoped<ISessionService, SessionService>();
+builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+
 // Logging to file
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console() // Logs to console

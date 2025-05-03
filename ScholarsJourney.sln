@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScholarsJourney.Business", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScholarsJourney.Data", "ScholarsJourney.Data\ScholarsJourney.Data.csproj", "{2A7EE0BC-7026-49B5-AEF4-1C4AD8AED775}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScholarsJourney.MSTests", "ScholarsJourney.MSTests\ScholarsJourney.MSTests.csproj", "{6DA7DFC7-DACC-4149-95A8-7603C4407DDC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +32,9 @@ Global
 		{2A7EE0BC-7026-49B5-AEF4-1C4AD8AED775}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2A7EE0BC-7026-49B5-AEF4-1C4AD8AED775}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2A7EE0BC-7026-49B5-AEF4-1C4AD8AED775}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6DA7DFC7-DACC-4149-95A8-7603C4407DDC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6DA7DFC7-DACC-4149-95A8-7603C4407DDC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6DA7DFC7-DACC-4149-95A8-7603C4407DDC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6DA7DFC7-DACC-4149-95A8-7603C4407DDC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

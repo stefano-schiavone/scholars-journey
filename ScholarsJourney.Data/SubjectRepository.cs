@@ -14,22 +14,23 @@ public class SubjectRepository : ISubjectRepository
         _context = context;
     }
 
-    public async Task CreateSubjectAsync(Subject newSubject)
+    public async Task<int> CreateSubjectAsync(Subject newSubject)
     {
         try
         {
             await _context.Subject.AddAsync(newSubject);
             await _context.SaveChangesAsync();
-        }
-        // Catch general Sql exceptions (errors during connections, ...)
-        catch (SqlException)
-        {
-            throw new InvalidOperationException("Database is unavailable. Please try again later.");
+            return newSubject.SubjectID;
         }
         // Catch an exception for CRUD operations on DB
         catch (DbUpdateException ex)
         {
             throw new DbUpdateException($"An error occurred while saving the subject: {ex}");
+        }
+        // Catch general Sql exceptions (errors during connections, ...)
+        catch (SqlException ex)
+        {
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
         }
     }
 
@@ -37,12 +38,16 @@ public class SubjectRepository : ISubjectRepository
     {
         try
         {
-            return await _context.Subject.FindAsync(subjectID);
+            return await _context.Subject
+        .Include(s => s.Milestone)
+        .Include(s => s.User)
+        .Include(s => s.Sessions)
+        .FirstOrDefaultAsync(s => s.SubjectID == subjectID);
         }
         // Catch general Sql exceptions (errors during connections, ...)
-        catch (SqlException)
+        catch (SqlException ex)
         {
-            throw new InvalidOperationException("Database is unavailable. Please try again later.");
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
         }
     }
 
@@ -57,34 +62,15 @@ public class SubjectRepository : ISubjectRepository
                 await _context.SaveChangesAsync();
             }
         }
-        // Catch general Sql exceptions (errors during connections, ...)
-        catch (SqlException)
-        {
-            throw new InvalidOperationException("Database is unavailable. Please try again later.");
-        }
         // Catch an exception for CRUD operations on DB
         catch (DbUpdateException ex)
         {
             throw new DbUpdateException($"An error occurred while saving the subject: {ex}");
         }
-    }
-
-    public async Task UpdateSubjectAsync(Subject subject)
-    {
-        try
-        {
-            _context.Subject.Update(subject);
-            await _context.SaveChangesAsync();
-        }
         // Catch general Sql exceptions (errors during connections, ...)
-        catch (SqlException)
+        catch (SqlException ex)
         {
-            throw new InvalidOperationException("Database is unavailable. Please try again later.");
-        }
-        // Catch an exception for CRUD operations on DB
-        catch (DbUpdateException ex)
-        {
-            throw new DbUpdateException($"An error occurred while saving the subject: {ex}");
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
         }
     }
 
@@ -102,9 +88,28 @@ public class SubjectRepository : ISubjectRepository
                 .SelectMany(s => s.Sessions)
                 .ToListAsync();
         }
-        catch (SqlException)
+        catch (SqlException ex)
         {
-            throw new InvalidOperationException("Database is unavailable. Please try again later.");
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
+        }
+    }
+
+    public async Task UpdateSubjectAsync(Subject subject)
+    {
+        try
+        {
+            _context.Subject.Update(subject);
+            await _context.SaveChangesAsync();
+        }
+        // Catch an exception for CRUD operations on DB
+        catch (DbUpdateException ex)
+        {
+            throw new DbUpdateException($"An error occurred while saving the subject: {ex}");
+        }
+        // Catch general Sql exceptions (errors during connections, ...)
+        catch (SqlException ex)
+        {
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
         }
     }
 }
