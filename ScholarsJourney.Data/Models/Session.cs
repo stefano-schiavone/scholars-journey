@@ -6,6 +6,7 @@ public class Session
     public int NumberOfBreaks { get; set; }
     public DateTime Date { get; set; }
     public required string Description { get; set; }
+    public required DateTime CreationDate { get; set; }
 
     // Foreign Key
     public int SubjectID { get; set; }

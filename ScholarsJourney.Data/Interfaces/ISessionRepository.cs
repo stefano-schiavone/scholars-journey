@@ -5,4 +5,5 @@ public interface ISessionRepository
     Task<Session?> GetSessionAsync(int sessionID);
     Task DeleteSessionAsync(int sessionID);
     Task UpdateSessionAsync(Session session);
+    Task<List<Session>> GetSessionsCreatedAfterAsync(DateTime fromTime);
 }

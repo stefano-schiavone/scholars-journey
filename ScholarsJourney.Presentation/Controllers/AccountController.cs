@@ -8,16 +8,19 @@ public class AccountController : Controller
     private readonly IAuthenticationService _authService;
     private readonly IUserService _userService;
     private readonly IConfiguration _configuration;
+    private readonly IJwtService _jwtService;
 
     public AccountController(
         IAuthenticationService authService,
         IUserService userService,
-        IConfiguration configuration
+        IConfiguration configuration,
+        IJwtService jwtService
     )
     {
         this._authService = authService;
         this._userService = userService;
         this._configuration = configuration;
+        this._jwtService = jwtService;
     }
 
     [HttpGet]
@@ -38,7 +41,7 @@ public class AccountController : Controller
         if (!result.Success)
         {
             // Show login failure message
-            ModelState.AddModelError(result.Key, result.Message);
+            ModelState.AddModelError(result.Key, result.Message!);
 
             return View(model);
         }
@@ -46,7 +49,7 @@ public class AccountController : Controller
         {
             // Log in the user and redirect
             // Generate JWT token
-            var token = await _authService.GenerateJwtTokenAsync(result.User!); // I know .User isnt null because it is always assigned when the operation is a success
+            var token = await _jwtService.GenerateJwtTokenAsync(result.User!); // I know .User isnt null because it is always assigned when the operation is a success
 
             // Set the token in a cookie or send it in the response
             Response.Cookies.Append(
@@ -79,7 +82,7 @@ public class AccountController : Controller
         }
 
         // Create a user in database
-        AuthResult result = await _authService.CreateUserAsync(
+        AuthResult result = await _userService.CreateUserAsync(
             model.Name,
             model.LastName,
             model.Email,
@@ -93,9 +96,56 @@ public class AccountController : Controller
         }
         else
         {
-            ModelState.AddModelError(result.Key, result.Message);
+            ModelState.AddModelError(result.Key, result.Message!);
             return View(model);
         }
+    }
+
+    public async Task<IActionResult> Profile()
+    {
+        string? token = Request.Cookies["AuthToken"];
+        if (string.IsNullOrEmpty(token))
+        {
+            return RedirectToAction("Login", "Account");
+        }
+
+        UserDTO user = await _jwtService.ValidateJwtTokenAsync(token);
+        if (user == null)
+        {
+            return RedirectToAction("Login", "Account");
+        }
+        if (user.IsAdmin)
+        {
+            return RedirectToAction("AdminProfile", "Account");
+        }
+
+        return RedirectToAction("UserProfile");
+    }
+
+    public async Task<IActionResult> UserProfile()
+    {
+        string? token = Request.Cookies["AuthToken"];
+        if (string.IsNullOrEmpty(token))
+        {
+            return RedirectToAction("Login", "Account");
+        }
+        UserDTO user = await _jwtService.ValidateJwtTokenAsync(token);
+        if (user == null)
+        {
+            return RedirectToAction("Login", "Account");
+        }
+
+        UserServiceResponse response = await _userService.GetUserSubjectsAsync(user.UserID);
+        List<SubjectDTO> subjects = response.SubjectList;
+
+        ProfileViewModel model = new ProfileViewModel { User = user, Subjects = subjects };
+
+        return View("UserProfile", model);
+    }
+
+    public IActionResult AdminProfile()
+    {
+        return View();
     }
 
     public IActionResult Logout()

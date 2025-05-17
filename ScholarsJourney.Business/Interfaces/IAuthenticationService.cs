@@ -9,12 +9,4 @@ public class AuthResult
 public interface IAuthenticationService
 {
     Task<AuthResult> AuthenticateUserAsync(string email, string password);
-    Task<AuthResult> CreateUserAsync(
-        string insertedName,
-        string insertedLastName,
-        string insertedEmail,
-        string insertedPassword
-    );
-    Task<string> GenerateJwtTokenAsync(UserDTO userDTO);
-    Task<UserDTO> ValidateJwtTokenAsync(string token);
 }

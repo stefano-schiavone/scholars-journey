@@ -21,14 +21,19 @@ builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ISubjectUserService, UserService>();
+builder.Services.AddScoped<IAuthenticationUserService, UserService>();
 
 // Subject Services and Repos
 builder.Services.AddScoped<ISubjectService, SubjectService>();
 builder.Services.AddScoped<ISubjectRepository, SubjectRepository>();
+builder.Services.AddScoped<ISessionSubjectService, SubjectService>();
+builder.Services.AddScoped<IUserSubjectService, SubjectService>();
 
 // Milestone Services and Repos
 builder.Services.AddScoped<IMilestoneService, MilestoneService>();
 builder.Services.AddScoped<IMilestoneRepository, MilestoneRepository>();
+builder.Services.AddScoped<ISubjectMilestoneService, MilestoneService>();
 
 // Session Services and Repos
 builder.Services.AddScoped<ISessionService, SessionService>();

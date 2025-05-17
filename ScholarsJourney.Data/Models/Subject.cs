@@ -6,6 +6,7 @@ public class Subject
 
     [MaxLength(50)]
     public required string Title { get; set; }
+    public required DateTime CreationDate { get; set; }
 
     // Foreign Keys
     public int UserID { get; set; }

@@ -19,6 +19,8 @@ public class User
     [MaxLength(50)]
     public required string Email { get; set; }
 
+    public required DateTime RegistrationDate { get; set; }
+
     [DefaultValue("")]
     public string? PasswordHash { get; set; }
 

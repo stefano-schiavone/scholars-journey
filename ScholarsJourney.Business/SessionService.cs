@@ -5,25 +5,24 @@ namespace ScholarsJourney.Business;
 public class SessionService : ISessionService
 {
     private readonly ISessionRepository _sessionRepository;
-    private readonly ISubjectRepository _subjectRepository;
-    private readonly ISubjectService _subjectService;
+    private readonly ISessionSubjectService _sessionSubjectService;
 
     public SessionService(
         ISessionRepository sessionRepository,
-        ISubjectRepository subjectRepository,
-        ISubjectService subjectService
+        ISessionSubjectService sessionSubjectService
     )
     {
         _sessionRepository = sessionRepository;
-        _subjectRepository = subjectRepository;
-        _subjectService = subjectService;
+        _sessionSubjectService = sessionSubjectService;
     }
 
     public async Task<SessionServiceResponse> CreateSessionAsync(SessionDTO sessionDTO)
     {
         try
         {
-            var subject = await _subjectRepository.GetSubjectAsync(sessionDTO.SubjectID);
+            Subject? subject = await _sessionSubjectService.GetSubjectObjectAsync(
+                sessionDTO.SubjectID
+            );
             if (subject == null)
             {
                 return new SessionServiceResponse
@@ -43,6 +42,7 @@ public class SessionService : ISessionService
                 Date = sessionDTO.Date,
                 Description = sessionDTO.Description,
                 Subject = subject,
+                CreationDate = DateTime.UtcNow,
             };
 
             await _sessionRepository.CreateSessionAsync(session);
@@ -53,6 +53,31 @@ public class SessionService : ISessionService
         catch (DbUpdateException ex)
         {
             throw new InvalidOperationException(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new InvalidOperationException(ex.Message);
+        }
+    }
+
+    public async Task<List<int>> GetAmountOfNewSessionsAsync()
+    {
+        try
+        {
+            var now = DateTime.UtcNow;
+
+            // Get all new sessions from the past 72 hours
+            var users = await _sessionRepository.GetSessionsCreatedAfterAsync(now.AddHours(-72));
+
+            int last24h = users.Count(u => u.CreationDate >= now.AddHours(-24));
+            int last48h = users.Count(u =>
+                u.CreationDate >= now.AddHours(-48) && u.CreationDate < now.AddHours(-24)
+            );
+            int last72h = users.Count(u =>
+                u.CreationDate >= now.AddHours(-72) && u.CreationDate < now.AddHours(-48)
+            );
+
+            return new List<int> { last24h, last48h, last72h };
         }
         catch (InvalidOperationException ex)
         {

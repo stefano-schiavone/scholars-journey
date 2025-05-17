@@ -2,25 +2,24 @@ namespace ScholarsJourney.Business;
 
 using Microsoft.EntityFrameworkCore;
 
-public class SubjectService : ISubjectService
+public class SubjectService : ISubjectService, ISessionSubjectService, IUserSubjectService
 {
     private readonly ISubjectRepository _subjectRepository;
-    private readonly IUserRepository _userRepository;
-    private readonly IMilestoneRepository _milestoneRepository;
+    private readonly ISubjectUserService _subjectUserService;
+    private readonly ISubjectMilestoneService _subjectMilestoneService;
 
     public SubjectService(
         ISubjectRepository subjectRepository,
-        IUserRepository userRepository,
-        IMilestoneRepository milestoneRepository
+        ISubjectUserService userSubjectService,
+        ISubjectMilestoneService subjectMilestoneService
     )
     {
         this._subjectRepository = subjectRepository;
-        this._userRepository = userRepository;
-        this._milestoneRepository = milestoneRepository;
+        this._subjectUserService = userSubjectService;
+        this._subjectMilestoneService = subjectMilestoneService;
     }
 
     public async Task<SubjectServiceResponse> CreateSubjectAsync(
-        int subjectID,
         string title,
         int userID,
         int milestoneID
@@ -28,13 +27,15 @@ public class SubjectService : ISubjectService
     {
         try
         {
-            User? user = await _userRepository.GetUserAsync(userID);
+            User? user = await _subjectUserService.GetUserObjectAsync(userID);
             if (user == null)
             {
                 throw new InvalidOperationException("User doesn't exist");
             }
 
-            Milestone? milestone = await _milestoneRepository.GetMilestoneAsync(milestoneID);
+            Milestone? milestone = await _subjectMilestoneService.GetMilestoneObjectAsync(
+                milestoneID
+            );
             if (milestone == null)
             {
                 throw new InvalidOperationException("Milestone doesn't exist");
@@ -42,21 +43,39 @@ public class SubjectService : ISubjectService
 
             Subject newSubject = new Subject
             {
-                SubjectID = subjectID,
                 Title = title,
                 UserID = userID,
                 MilestoneID = milestoneID,
                 User = user,
                 Milestone = milestone,
+                CreationDate = DateTime.UtcNow,
             };
 
-            subjectID = await _subjectRepository.CreateSubjectAsync(newSubject);
+            int subjectID = await _subjectRepository.CreateSubjectAsync(newSubject);
 
             return new SubjectServiceResponse { Success = true, SubjectID = subjectID };
         }
         catch (DbUpdateException ex)
         {
             throw new InvalidOperationException(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new InvalidOperationException(ex.Message);
+        }
+    }
+
+    public async Task<Subject?> GetSubjectObjectAsync(int subjectID)
+    {
+        try
+        {
+            Subject? subject = await _subjectRepository.GetSubjectAsync(subjectID);
+            if (subject == null)
+            {
+                return null;
+            }
+
+            return subject;
         }
         catch (InvalidOperationException ex)
         {
@@ -138,37 +157,82 @@ public class SubjectService : ISubjectService
         }
     }
 
-    // Create a method to calculate the progress percentage. Its done by taking the sum of all session times and dividing it by the total time of the subject milestone
     public async Task<double> CalculateProgressPercentageAsync(int subjectID)
-{
-    try
     {
-        // Fetch the subject and its associated milestone
-        Subject? subject = await _subjectRepository.GetSubjectAsync(subjectID);
-        if (subject == null)
+        try
         {
-            throw new InvalidOperationException("Subject doesn't exist");
-        }
+            // Fetch the subject and its associated milestone
+            Subject? subject = await _subjectRepository.GetSubjectAsync(subjectID);
+            if (subject == null)
+            {
+                throw new InvalidOperationException("Subject doesn't exist");
+            }
 
-        Milestone? milestone = subject.Milestone;  // Milestone is directly linked to Subject
-        if (milestone == null)
+            Milestone? milestone = subject.Milestone; // Milestone is directly linked to Subject
+            if (milestone == null)
+            {
+                throw new InvalidOperationException("Milestone doesn't exist for this subject");
+            }
+
+            // Calculate total time from sessions in seconds (each session has time in seconds)
+            List<Session> sessions = await _subjectRepository.GetSubjectSessionsAsync(subjectID);
+            double totalTimeInSeconds = sessions.Sum(s => s.TimeInSeconds);
+
+            // Convert milestone time from hours to seconds for comparison
+            double totalMilestoneTimeInSeconds = milestone.Time * 3600; // Convert hours to seconds
+
+            // Calculate progress percentage
+            return (totalTimeInSeconds / totalMilestoneTimeInSeconds) * 100.0;
+        }
+        catch (InvalidOperationException ex)
         {
-            throw new InvalidOperationException("Milestone doesn't exist for this subject");
+            throw new InvalidOperationException(ex.Message);
         }
-
-        // Calculate total time from sessions in seconds (each session has time in seconds)
-        List<Session> sessions = await _subjectRepository.GetSubjectSessionsAsync(subjectID);
-        double totalTimeInSeconds = sessions.Sum(s => s.TimeInSeconds);
-
-        // Convert milestone time from hours to seconds for comparison
-        double totalMilestoneTimeInSeconds = milestone.Time * 3600;  // Convert hours to seconds
-
-        // Calculate progress percentage
-        return (totalTimeInSeconds / totalMilestoneTimeInSeconds) * 100.0;
     }
-    catch (InvalidOperationException ex)
+
+    public async Task<MilestoneUsageDTO> GetMostUsedMilestonesAsync()
     {
-        throw new InvalidOperationException(ex.Message);
+        // Query all subjects
+        List<Subject> subjects = await _subjectRepository.GetAllSubjectsWithMilestonesAsync();
+
+        // Group by milestone
+        var milestoneGroups = subjects
+            .GroupBy(s => s.Milestone)
+            .Select(group => new { MilestoneName = group.Key.Name, Count = group.Count() })
+            .OrderByDescending(g => g.Count)
+            .ToList();
+
+        var result = new MilestoneUsageDTO
+        {
+            MilestoneNames = milestoneGroups.Select(g => g.MilestoneName).ToList(),
+            MilestoneData = milestoneGroups.Select(g => g.Count).ToList(),
+        };
+
+        return result;
     }
-}
+
+    public async Task<List<int>> GetAmountOfNewSubjectsAsync()
+    {
+        try
+        {
+            var now = DateTime.UtcNow;
+
+            // Get all new subjects from the past 72 hours
+            var users = await _subjectRepository.GetSubjectsCreatedAfterAsync(now.AddHours(-72));
+
+            int last24h = users.Count(u => u.CreationDate >= now.AddHours(-24));
+            int last48h = users.Count(u =>
+                u.CreationDate >= now.AddHours(-48) && u.CreationDate < now.AddHours(-24)
+            );
+            int last72h = users.Count(u =>
+                u.CreationDate >= now.AddHours(-72) && u.CreationDate < now.AddHours(-48)
+            );
+
+            return new List<int> { last24h, last48h, last72h };
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new InvalidOperationException(ex.Message);
+        }
+    }
 }

@@ -1,0 +1,94 @@
+@model DashboardViewModel
+@using System.Text.Json
+
+@{
+Layout = "~/Views/Shared/_AdminLayout.cshtml";
+ViewData["Title"] = "Admin Dashboard";
+}
+
+<aside>
+   <nav>
+      <!-- TODO: Add logo before text like ChatGPT -->
+      <h3>Menu</h3>
+      <ul>
+         <li class="nav-hover subject-item" data-href="@Url.Action(" Dashboard", "Admin" )">
+            Statistics
+         </li>
+         <li class="nav-hover subject-item" data-href="@Url.Action(" Users", "Admin" )">
+            Users
+         </li>
+         <li class="nav-hover subject-item" data-href="@Url.Action(" CreateAdmins", "Admin" )">
+            Create Admins
+         </li>
+         <li class="nav-hover subject-item" data-href="@Url.Action(" CreateMilestones", "Admin" )">
+            Create Milestones
+         </li>
+      </ul>
+   </nav>
+</aside>
+<main>
+   <!-- New Users Section -->
+   <section class="main-section">
+      <h2>New Users</h2>
+      <div class="container-24-hours">
+         <h3>Last 24 hours:</h3>
+         <h1>@Model.NewUsers[0]</h1>
+      </div>
+      <div class="container-48-hours">
+         <h3>Last 48 hours:</h3>
+         <h1>@Model.NewUsers[1]</h1>
+      </div>
+      <div class="container-72-hours">
+         <h3>Last 72 hours:</h3>
+         <h1>@Model.NewUsers[2]</h1>
+      </div>
+   </section>
+   <!-- New Subjects Section -->
+   <section class="main-section">
+      <h2>New Subjects</h2>
+      <div class="container-24-hours">
+         <h3>Last 24 hours:</h3>
+         <h1>@Model.NewSubjects[0]</h1>
+      </div>
+      <div class="container-48-hours">
+         <h3>Last 48 hours:</h3>
+         <h1>@Model.NewSubjects[1]</h1>
+      </div>
+      <div class="container-72-hours">
+         <h3>Last 72 hours:</h3>
+         <h1>@Model.NewSubjects[2]</h1>
+      </div>
+   </section>
+   <!-- New Sessions Section -->
+   <section class="main-section">
+      <h2>New Sessions</h2>
+      <div class="container-24-hours">
+         <h3>Last 24 hours:</h3>
+         <h1>@Model.NewSessions[0]</h1>
+      </div>
+      <div class="container-48-hours">
+         <h3>Last 48 hours:</h3>
+         <h1>@Model.NewSessions[1]</h1>
+      </div>
+      <div class="container-72-hours">
+         <h3>Last 72 hours:</h3>
+         <h1>@Model.NewSessions[2]</h1>
+      </div>
+   </section>
+   <!-- Graph of Milestones Used Section -->
+   <section class="main-section">
+      <h2>Milestones Used</h2>
+      <canvas id="milestoneChart"></canvas>
+   </section>
+</main>
+
+@section Scripts {
+    <script type="application/json" id="milestone-data">
+        @Html.Raw(JsonSerializer.Serialize(new {
+            labels = Model.MilestoneLabels,
+            counts = Model.MilestoneCounts
+        }))
+    </script>
+    <script src="~/js/adminDashboardScript.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+}

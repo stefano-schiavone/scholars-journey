@@ -2,7 +2,7 @@ namespace ScholarsJourney.Business;
 
 using Microsoft.EntityFrameworkCore;
 
-public class MilestoneService : IMilestoneService
+public class MilestoneService : IMilestoneService, ISubjectMilestoneService
 {
     private readonly IMilestoneRepository _milestoneRepository;
 
@@ -24,7 +24,13 @@ public class MilestoneService : IMilestoneService
                 };
             }
 
-            Milestone newMilestone = new Milestone { Name = name, Time = time };
+            // BUG: The ImagePath is an empty string
+            Milestone newMilestone = new Milestone
+            {
+                Name = name,
+                Time = time,
+                ImagePath = String.Empty,
+            };
 
             int milestoneID = await _milestoneRepository.CreateMilestoneAsync(newMilestone);
 
@@ -33,6 +39,24 @@ public class MilestoneService : IMilestoneService
         catch (DbUpdateException ex)
         {
             throw new InvalidOperationException(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new InvalidOperationException(ex.Message);
+        }
+    }
+
+    public async Task<Milestone?> GetMilestoneObjectAsync(int milestoneID)
+    {
+        try
+        {
+            Milestone? milestone = await _milestoneRepository.GetMilestoneAsync(milestoneID);
+            if (milestone == null)
+            {
+                return null;
+            }
+
+            return milestone;
         }
         catch (InvalidOperationException ex)
         {
@@ -55,6 +79,7 @@ public class MilestoneService : IMilestoneService
                 MilestoneID = milestone.MilestoneID,
                 Name = milestone.Name,
                 Time = milestone.Time,
+                ImagePath = milestone.ImagePath,
             };
         }
         catch (InvalidOperationException ex)
@@ -77,11 +102,7 @@ public class MilestoneService : IMilestoneService
                 };
             }
 
-            return new MilestoneServiceResponse
-            {
-                Success = true,
-                ImagePath = milestone.ImagePath,
-            };
+            return new MilestoneServiceResponse { Success = true, ImagePath = milestone.ImagePath };
         }
         catch (InvalidOperationException ex)
         {
@@ -93,9 +114,9 @@ public class MilestoneService : IMilestoneService
     {
         try
         {
-            Milestone milestone = await _milestoneRepository.GetMilestoneAsync(milestoneID);
+            Milestone? milestone = await _milestoneRepository.GetMilestoneAsync(milestoneID);
 
-            return milestone.Time;
+            return milestone!.Time;
         }
         catch (InvalidOperationException ex)
         {
@@ -110,6 +131,33 @@ public class MilestoneService : IMilestoneService
             await _milestoneRepository.DeleteMilestoneAsync(milestoneID);
 
             return new MilestoneServiceResponse { Success = true };
+        }
+        catch (DbUpdateException ex)
+        {
+            throw new InvalidOperationException(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new InvalidOperationException(ex.Message);
+        }
+    }
+
+    public async Task<List<MilestoneDTO>> GetAllMilestonesAsync()
+    {
+        try
+        {
+            List<Milestone> milestones = await _milestoneRepository.GetAllMilestonesAsync();
+            List<MilestoneDTO> allMilestones = milestones
+                .Select(m => new MilestoneDTO
+                {
+                    MilestoneID = m.MilestoneID,
+                    ImagePath = m.ImagePath,
+                    Name = m.Name,
+                    Time = m.Time,
+                })
+                .ToList();
+
+            return allMilestones;
         }
         catch (DbUpdateException ex)
         {

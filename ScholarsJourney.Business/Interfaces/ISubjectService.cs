@@ -9,16 +9,10 @@ public class SubjectServiceResponse
 
 public interface ISubjectService
 {
-    Task<SubjectServiceResponse> CreateSubjectAsync(
-        int subjectID,
-        string title,
-        int userID,
-        int milestoneID
-    );
+    Task<SubjectServiceResponse> CreateSubjectAsync(string title, int userID, int milestoneID);
     Task<SubjectDTO?> GetSubjectAsync(int subjectID);
     Task<SubjectServiceResponse> DeleteSubjectAsync(int subjectID);
     Task<SubjectServiceResponse> GetSubjectSessionsAsync(int subjectID);
-    Task<double> CalculateProgressPercentageAsync(
-        int subjectID
-    );
+    Task<MilestoneUsageDTO> GetMostUsedMilestonesAsync();
+    Task<List<int>> GetAmountOfNewSubjectsAsync();
 }

@@ -38,11 +38,11 @@ public class SubjectRepository : ISubjectRepository
     {
         try
         {
-            return await _context.Subject
-        .Include(s => s.Milestone)
-        .Include(s => s.User)
-        .Include(s => s.Sessions)
-        .FirstOrDefaultAsync(s => s.SubjectID == subjectID);
+            return await _context
+                .Subject.Include(s => s.Milestone)
+                .Include(s => s.User)
+                .Include(s => s.Sessions)
+                .FirstOrDefaultAsync(s => s.SubjectID == subjectID);
         }
         // Catch general Sql exceptions (errors during connections, ...)
         catch (SqlException ex)
@@ -107,6 +107,30 @@ public class SubjectRepository : ISubjectRepository
             throw new DbUpdateException($"An error occurred while saving the subject: {ex}");
         }
         // Catch general Sql exceptions (errors during connections, ...)
+        catch (SqlException ex)
+        {
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
+        }
+    }
+
+    public async Task<List<Subject>> GetAllSubjectsWithMilestonesAsync()
+    {
+        try
+        {
+            return await _context.Subject.Include(s => s.Milestone).ToListAsync();
+        }
+        catch (SqlException ex)
+        {
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
+        }
+    }
+
+    public async Task<List<Subject>> GetSubjectsCreatedAfterAsync(DateTime fromTime)
+    {
+        try
+        {
+            return await _context.Subject.Where(u => u.CreationDate >= fromTime).ToListAsync();
+        }
         catch (SqlException ex)
         {
             throw new InvalidOperationException($"Database is unavailable: {ex.Message}");

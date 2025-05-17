@@ -46,8 +46,8 @@ public class SessionRepository : ISessionRepository
     {
         try
         {
-            return await _context.Session
-                .Include(s => s.Subject)
+            return await _context
+                .Session.Include(s => s.Subject)
                 .FirstOrDefaultAsync(s => s.SessionID == sessionID);
         }
         catch (SqlException ex)
@@ -87,6 +87,18 @@ public class SessionRepository : ISessionRepository
         catch (DbUpdateException ex)
         {
             throw new DbUpdateException($"An error occurred while updating the session: {ex}");
+        }
+        catch (SqlException ex)
+        {
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
+        }
+    }
+
+    public async Task<List<Session>> GetSessionsCreatedAfterAsync(DateTime fromTime)
+    {
+        try
+        {
+            return await _context.Session.Where(u => u.CreationDate >= fromTime).ToListAsync();
         }
         catch (SqlException ex)
         {

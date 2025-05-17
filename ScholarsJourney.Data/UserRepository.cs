@@ -17,8 +17,8 @@ public class UserRepository : IUserRepository
     {
         try
         {
-            return await _context.User
-                .Include(u => u.Subjects)
+            return await _context
+                .User.Include(u => u.Subjects)
                 .FirstOrDefaultAsync(u => u.UserID == userId);
         }
         // Catch general Sql exceptions (errors during connections, ...)
@@ -154,6 +154,18 @@ public class UserRepository : IUserRepository
             throw new DbUpdateException($"An error occurred while saving the subject: {ex}");
         }
         // Catch general Sql exceptions (errors during connections, ...)
+        catch (SqlException ex)
+        {
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
+        }
+    }
+
+    public async Task<List<User>> GetUsersRegisteredAfterAsync(DateTime fromTime)
+    {
+        try
+        {
+            return await _context.User.Where(u => u.RegistrationDate >= fromTime).ToListAsync();
+        }
         catch (SqlException ex)
         {
             throw new InvalidOperationException($"Database is unavailable: {ex.Message}");

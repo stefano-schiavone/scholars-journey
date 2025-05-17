@@ -8,6 +8,7 @@ public class HomeController : Controller
 {
     private readonly IUserService _userService;
     private readonly ISubjectService _subjectService;
+    private readonly IJwtService _jwtService;
     private readonly IAuthenticationService _authService;
     private readonly ISessionService _sessionService;
     private readonly IMilestoneService _milestoneService;
@@ -17,7 +18,8 @@ public class HomeController : Controller
         IUserService userService,
         ISubjectService subjectService,
         IAuthenticationService authService,
-        ISessionService sessionService
+        ISessionService sessionService,
+        IJwtService jwtService
     )
     {
         this._milestoneService = milestoneService;
@@ -25,6 +27,7 @@ public class HomeController : Controller
         this._subjectService = subjectService;
         this._authService = authService;
         this._sessionService = sessionService;
+        this._jwtService = jwtService;
     }
 
     public async Task<IActionResult> Index(int? subjectID)
@@ -35,10 +38,14 @@ public class HomeController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        UserDTO user = await _authService.ValidateJwtTokenAsync(token);
+        UserDTO user = await _jwtService.ValidateJwtTokenAsync(token);
         if (user == null)
         {
             return RedirectToAction("Login", "Account");
+        }
+        if (user.IsAdmin)
+        {
+            return RedirectToAction("Dashboard", "Admin");
         }
 
         // Retrieve User data
@@ -75,13 +82,16 @@ public class HomeController : Controller
 
         List<SessionDTO> selectedSubjectSessions = subjectServiceResponse.SessionList;
 
-        MilestoneServiceResponse response = await _milestoneService.GetMilestoneImagePathAsync(selectedSubject.MilestoneID);
-        if (!response.Success)
+        MilestoneDTO? milestoneDTO = await _milestoneService.GetMilestoneAsync(
+            selectedSubject.MilestoneID
+        );
+
+        if (milestoneDTO == null)
         {
-            return RedirectToAction("Error");
+            RedirectToAction("Error");
         }
 
-        int milestoneTime = await _milestoneService.GetMilestoneTimeAsync(selectedSubject.MilestoneID);
+        List<MilestoneDTO> allMilestones = await _milestoneService.GetAllMilestonesAsync();
 
         // I wil use var to allow in the future more view models to be implemented
         var viewModel = new SubjectViewModel()
@@ -90,17 +100,20 @@ public class HomeController : Controller
             SelectedSubjectSessions = selectedSubjectSessions,
             SelectedSubjectID = selectedSubjectID,
             ProgressPercentage = selectedSubject.ProgressPercentage,
-            ImagePath = response.ImagePath ?? string.Empty,
-            MilestoneTime = milestoneTime,
+            ImagePath = milestoneDTO!.ImagePath,
+            MilestoneTime = milestoneDTO.Time,
+            MilestoneName = milestoneDTO.Name,
+            AllMilestones = allMilestones,
         };
 
         return View(viewModel);
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EndSession(SessionInputModel input){
-        if (!ModelState.IsValid){
+    public async Task<IActionResult> CreateSubject(SubjectInputModel input)
+    {
+        if (!ModelState.IsValid)
+        {
             return RedirectToAction("Error");
         }
 
@@ -108,26 +121,60 @@ public class HomeController : Controller
         if (string.IsNullOrEmpty(token))
             return RedirectToAction("Login", "Account");
 
-        UserDTO user = await _authService.ValidateJwtTokenAsync(token);
+        UserDTO user = await _jwtService.ValidateJwtTokenAsync(token);
         if (user == null)
             return RedirectToAction("Login", "Account");
 
-        var dto = new SessionDTO
+        SubjectDTO dto = new SubjectDTO
+        {
+            Title = input.SubjectTitle,
+            ProgressPercentage = 0,
+            MilestoneID = input.MilestoneID,
+            UserID = user.UserID,
+        };
+
+        SubjectServiceResponse response = await _subjectService.CreateSubjectAsync(
+            input.SubjectTitle,
+            user.UserID,
+            input.MilestoneID
+        );
+
+        return RedirectToAction("Index", new { subjectID = response.SubjectID });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EndSession(SessionInputModel input)
+    {
+        if (!ModelState.IsValid)
+        {
+            return RedirectToAction("Error");
+        }
+
+        string? token = Request.Cookies["AuthToken"];
+        if (string.IsNullOrEmpty(token))
+            return RedirectToAction("Login", "Account");
+
+        UserDTO user = await _jwtService.ValidateJwtTokenAsync(token);
+        if (user == null)
+            return RedirectToAction("Login", "Account");
+
+        SessionDTO dto = new SessionDTO
         {
             // SessionNumber assignment is handled in the Business Layer
             SessionNumber = 0,
-            TimeInSeconds = (int)(input.TimeInSeconds / 3600),
+            TimeInSeconds = input.TimeInSeconds,
             NumberOfBreaks = input.NumberOfBreaks,
             Date = DateTime.Now,
             Description = input.Description,
-            SubjectID = input.SubjectID
+            SubjectID = input.SubjectID,
         };
 
         var result = await _sessionService.CreateSessionAsync(dto);
         if (!result.Success)
             return RedirectToAction("Error");
 
-        return RedirectToAction("Index", new { subjectID = input.SubjectID }); 
+        return RedirectToAction("Index", new { subjectID = input.SubjectID });
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -138,7 +185,3 @@ public class HomeController : Controller
         );
     }
 }
-
-
-// TODO: Calculate the progress percentage accurately (Check DB value)
-// TODO: Try and update every 5 minutes the progress bar on the dashboard using JS and the same formula I'm using in the SubjectService

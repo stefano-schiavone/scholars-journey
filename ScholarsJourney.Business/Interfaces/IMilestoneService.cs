@@ -13,4 +13,5 @@ public interface IMilestoneService
     Task<MilestoneServiceResponse> GetMilestoneImagePathAsync(int milestoneID);
     Task<int> GetMilestoneTimeAsync(int milestoneID);
     Task<MilestoneServiceResponse> DeleteMilestoneAsync(int milestoneID);
+    Task<List<MilestoneDTO>> GetAllMilestonesAsync();
 }

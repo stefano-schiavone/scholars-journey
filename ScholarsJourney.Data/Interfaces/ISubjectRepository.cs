@@ -5,4 +5,6 @@ public interface ISubjectRepository
     Task DeleteSubjectAsync(int subjectID);
     Task UpdateSubjectAsync(Subject subject);
     Task<List<Session>> GetSubjectSessionsAsync(int subjectID);
+    Task<List<Subject>> GetAllSubjectsWithMilestonesAsync();
+    Task<List<Subject>> GetSubjectsCreatedAfterAsync(DateTime fromTime);
 }

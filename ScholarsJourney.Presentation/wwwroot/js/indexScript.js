@@ -1,158 +1,175 @@
 document.addEventListener("DOMContentLoaded", () => {
-   // Logic for subject buttons
-   document.querySelectorAll(".subject-item").forEach((item) => {
-      item.addEventListener("click", () => {
-         const href = item.getAttribute("data-href");
-         if (href) {
-            window.location.href = href;
-         }
-      });
-   });
-
-   // Logic for pop up
-   const newSubjectBtn = document.getElementById("newSubject-button");
-   const popupOverlay = document.getElementById("popup-overlay");
-   const popupCloseBtn = document.getElementById("popup-close-btn");
-
-   newSubjectBtn.addEventListener("click", () => {
-      popupOverlay.classList.remove("hidden");
-   });
-
-   popupCloseBtn.addEventListener("click", () => {
-      popupOverlay.classList.add("hidden");
-   });
-
-   // Timer logic
-   let timer,
-      startTime,
-      elapsedTime = 0,
-      isRunning = false,
-      isRestarted = false,
-      breakCount = 0,
-      totalSeconds = 0;
-
-   const display = document.querySelector(".timer-display");
-   const playBtn = document.querySelectorAll(".clock-btn")[0];
-   const pauseBtn = document.querySelectorAll(".clock-btn")[1];
-   const stopBtn = document.querySelectorAll(".clock-btn")[2];
-
-   function updateDisplay() {
-      const time = elapsedTime + (isRunning ? Date.now() - startTime : 0);
-      const hours = Math.floor(time / 3600000)
-         .toString()
-         .padStart(2, "0");
-      const minutes = Math.floor((time % 3600000) / 60000)
-         .toString()
-         .padStart(2, "0");
-      const seconds = Math.floor((time % 60000) / 1000)
-         .toString()
-         .padStart(2, "0");
-      display.textContent = `${hours}:${minutes}:${seconds}`;
-   }
-
-   function playTimer() {
-      if (!isRunning) {
-         isRunning = true;
-         isRestarted = true;
-         startTime = Date.now();
-         timer = setInterval(updateDisplay, 1000);
-         playBtn.disabled = true;
+  // Logic for subject buttons
+  document.querySelectorAll(".subject-item").forEach((item) => {
+    item.addEventListener("click", () => {
+      const href = item.getAttribute("data-href");
+      if (href) {
+        window.location.href = href;
       }
-   }
+    });
+  });
 
-   function pauseTimer() {
-      if (isRunning) {
-         isRunning = false;
-         elapsedTime += Date.now() - startTime;
-         clearInterval(timer);
-         playBtn.disabled = false;
-         breakCount += 1;
-      }
-   }
+  // Logic for pop up
+  const newSubjectBtn = document.getElementById("newSubject-button");
+  const popupOverlay = document.getElementById("popup-overlay");
+  const popupCloseBtn = document.getElementById("popup-close-btn");
 
-   function resetDisplay() {
-      display.textContent = "00:00:00";
-   }
+  newSubjectBtn.addEventListener("click", () => {
+    popupOverlay.classList.remove("hidden");
+  });
 
-   function stopTimer() {
-      if (isRunning) {
-         pauseTimer();
-      }
+  popupCloseBtn.addEventListener("click", () => {
+    popupOverlay.classList.add("hidden");
+  });
 
-      if (elapsedTime > 0) {
-         if (!isRunning && isRestarted) {
-            breakCount--;
-            isRestarted = false;
-         }
-         sessionPopup.classList.remove("hidden");
-         disableButtons(true);
+  // Timer logic
+  // TODO: Calculate the total seconds, so the user can't go on for a session past the milestone time
+  let timer,
+    startTime,
+    elapsedTime = 0,
+    isRunning = false,
+    isRestarted = false,
+    breakCount = 0,
+    totalSeconds = 0;
 
-         totalSeconds = Math.floor(elapsedTime / 1000);
-         document.getElementById("numberOfBreaks").value = breakCount;
-         document.getElementById("sessionTime").value =
-            formatTime(totalSeconds);
-         document.getElementById("timeInSeconds").value = totalSeconds;
+  const display = document.querySelector(".timer-display");
+  const playBtn = document.querySelectorAll(".clock-btn")[0];
+  const pauseBtn = document.querySelectorAll(".clock-btn")[1];
+  const stopBtn = document.querySelectorAll(".clock-btn")[2];
 
-         sessionPopup.classList.remove("hidden");
-      }
-   }
+  function updateDisplay() {
+    const time = elapsedTime + (isRunning ? Date.now() - startTime : 0);
+    const hours = Math.floor(time / 3600000)
+      .toString()
+      .padStart(2, "0");
+    const minutes = Math.floor((time % 3600000) / 60000)
+      .toString()
+      .padStart(2, "0");
+    const seconds = Math.floor((time % 60000) / 1000)
+      .toString()
+      .padStart(2, "0");
+    display.textContent = `${hours}:${minutes}:${seconds}`;
+  }
 
-   function formatTime(seconds) {
-      const hours = Math.floor(seconds / 3600)
-         .toString()
-         .padStart(2, "0");
-      const minutes = Math.floor((seconds % 3600) / 60)
-         .toString()
-         .padStart(2, "0");
-      const secs = (seconds % 60).toString().padStart(2, "0");
-      return `${hours}:${minutes}:${secs}`;
-   }
+  function playTimer() {
+    if (!isRunning) {
+      isRunning = true;
+      isRestarted = true;
+      startTime = Date.now();
+      timer = setInterval(updateDisplay, 1000);
+      playBtn.disabled = true;
+      toggleNavbarState(true); // Disable navbar items
+    }
+  }
 
-   function disableButtons(disabled) {
-      playBtn.disabled = disabled;
-      pauseBtn.disabled = disabled;
-      stopBtn.disabled = disabled;
-   }
-
-   playBtn.addEventListener("click", playTimer);
-   pauseBtn.addEventListener("click", pauseTimer);
-   stopBtn.addEventListener("click", stopTimer);
-
-   updateDisplay();
-
-   // Logic for Session Creation pop-up
-   const sessionPopup = document.getElementById("session-popup-overlay");
-   const sessionCloseBtn = document.getElementById("session-popup-close-btn");
-
-   function resumeAfterPopupClose() {
-      sessionPopup.classList.add("hidden");
-      disableButtons(false);
-   }
-
-   sessionCloseBtn.addEventListener("click", resumeAfterPopupClose);
-   sessionPopup.addEventListener("click", (e) => {
-      if (e.target === sessionPopup) {
-         resumeAfterPopupClose();
-      }
-   });
-
-   sessionCloseBtn.addEventListener("click", () => {
-      sessionPopup.classList.add("hidden");
-   });
-
-   sessionPopup.addEventListener("click", (e) => {
-      if (e.target === sessionPopup) {
-         sessionPopup.classList.add("hidden");
-      }
-   });
-
-   const sessionForm = document.getElementById("session-form");
-   sessionForm.addEventListener("submit", (e) => {
-      resetDisplay();
-      elapsedTime = 0;
-      breakCount = 0;
+  function pauseTimer() {
+    if (isRunning) {
       isRunning = false;
-      disableButtons(false);
+      elapsedTime += Date.now() - startTime;
+      clearInterval(timer);
+      playBtn.disabled = false;
+      breakCount += 1;
+    }
+  }
+
+  function resetDisplay() {
+    toggleNavbarState(false);
+    display.textContent = "00:00:00";
+  }
+
+  function stopTimer() {
+    if (isRunning) {
+      pauseTimer();
+    }
+
+    if (elapsedTime > 0) {
+      if (!isRunning && isRestarted) {
+        breakCount--;
+        isRestarted = false;
+      }
+      sessionPopup.classList.remove("hidden");
+      disableButtons(true);
+
+      totalSeconds = Math.floor(elapsedTime / 1000);
+      document.getElementById("numberOfBreaks").value = breakCount;
+      document.getElementById("sessionTime").value = formatTime(totalSeconds);
+      document.getElementById("timeInSeconds").value = totalSeconds;
+
+      sessionPopup.classList.remove("hidden");
+    }
+  }
+
+  function formatTime(seconds) {
+    const hours = Math.floor(seconds / 3600)
+      .toString()
+      .padStart(2, "0");
+    const minutes = Math.floor((seconds % 3600) / 60)
+      .toString()
+      .padStart(2, "0");
+    const secs = (seconds % 60).toString().padStart(2, "0");
+    return `${hours}:${minutes}:${secs}`;
+  }
+
+  function disableButtons(disabled) {
+    playBtn.disabled = disabled;
+    pauseBtn.disabled = disabled;
+    stopBtn.disabled = disabled;
+  }
+
+  function toggleNavbarState(isDisabled) {
+    const navItems = document.querySelectorAll(
+      ".subject-item, #newSubject-button",
+    );
+    navItems.forEach((item) => {
+      if (isDisabled) {
+        item.classList.add("disabled");
+        item.disabled = true; // Also disable buttons to prevent click events
+      } else {
+        item.classList.remove("disabled");
+        item.disabled = false;
+      }
+    });
+  }
+
+  playBtn.addEventListener("click", playTimer);
+  pauseBtn.addEventListener("click", pauseTimer);
+  stopBtn.addEventListener("click", stopTimer);
+
+  updateDisplay();
+
+  // Logic for Session Creation pop-up
+  const sessionPopup = document.getElementById("session-popup-overlay");
+  const sessionCloseBtn = document.getElementById("session-popup-close-btn");
+
+  function resumeAfterPopupClose() {
+    sessionPopup.classList.add("hidden");
+    disableButtons(false);
+  }
+
+  sessionCloseBtn.addEventListener("click", resumeAfterPopupClose);
+  sessionPopup.addEventListener("click", (e) => {
+    if (e.target === sessionPopup) {
+      resumeAfterPopupClose();
+    }
+  });
+
+  sessionCloseBtn.addEventListener("click", () => {
+    sessionPopup.classList.add("hidden");
+  });
+
+  sessionPopup.addEventListener("click", (e) => {
+    if (e.target === sessionPopup) {
       sessionPopup.classList.add("hidden");
-   });
+    }
+  });
+
+  const sessionForm = document.getElementById("session-form");
+  sessionForm.addEventListener("submit", (e) => {
+    resetDisplay();
+    elapsedTime = 0;
+    breakCount = 0;
+    isRunning = false;
+    disableButtons(false);
+    sessionPopup.classList.add("hidden");
+  });
 });

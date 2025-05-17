@@ -8,4 +8,5 @@ public interface IUserRepository
     Task<List<Subject>> GetAllSubjectsFromUserAsync(string email);
     Task UpdateUserAsync(User user);
     Task DeleteUserAsync(int userId);
+    Task<List<User>> GetUsersRegisteredAfterAsync(DateTime fromTime);
 }
