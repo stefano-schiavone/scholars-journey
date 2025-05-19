@@ -136,4 +136,50 @@ public class SubjectRepository : ISubjectRepository
             throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
         }
     }
+
+    public async Task<List<Subject>> GetAllSubjectsFromUserAsync(int userID)
+    {
+        /* Equivalent to: */
+        /* SELECT * */
+        /* FROM Users AS u */
+        /* LEFT JOIN Subjects AS s ON u.UserID = s.UserID */
+        /* WHERE u.UserID = @userID */
+        try
+        {
+            var user = await _context
+                .User.Include(u => u.Subjects)
+                .FirstOrDefaultAsync(u => u.UserID == userID);
+
+            return user?.Subjects.ToList()
+                ?? throw new InvalidDataException("The user doesn't exist");
+        }
+        // Catch general Sql exceptions (errors during connections, ...)
+        catch (SqlException ex)
+        {
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
+        }
+    }
+
+    public async Task<List<Subject>> GetAllSubjectsFromUserAsync(string email)
+    {
+        /* Equivalent to: */
+        /* SELECT * */
+        /* FROM User AS u */
+        /* LEFT JOIN Subject AS s ON u.UserID = s.UserID */
+        /* WHERE u.Email = @email */
+        try
+        {
+            var user = await _context
+                .User.Include(u => u.Subjects)
+                .FirstOrDefaultAsync(u => u.Email == email);
+
+            return user?.Subjects.ToList()
+                ?? throw new InvalidDataException("The user doesn't exist");
+        }
+        // Catch general Sql exceptions (errors during connections, ...)
+        catch (SqlException ex)
+        {
+            throw new InvalidOperationException($"Database is unavailable: {ex.Message}");
+        }
+    }
 }

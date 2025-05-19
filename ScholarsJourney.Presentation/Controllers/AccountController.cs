@@ -7,18 +7,21 @@ public class AccountController : Controller
 {
     private readonly IAuthenticationService _authService;
     private readonly IUserService _userService;
+    private readonly ISubjectService _subjectService;
     private readonly IConfiguration _configuration;
     private readonly IJwtService _jwtService;
 
     public AccountController(
         IAuthenticationService authService,
         IUserService userService,
+        ISubjectService subjectService,
         IConfiguration configuration,
         IJwtService jwtService
     )
     {
         this._authService = authService;
         this._userService = userService;
+        this._subjectService = subjectService;
         this._configuration = configuration;
         this._jwtService = jwtService;
     }
@@ -135,7 +138,9 @@ public class AccountController : Controller
             return RedirectToAction("Login", "Account");
         }
 
-        UserServiceResponse response = await _userService.GetUserSubjectsAsync(user.UserID);
+        SubjectServiceResponse response = await _subjectService.GetAllSubjectsFromUserAsync(
+            user.UserID
+        );
         List<SubjectDTO> subjects = response.SubjectList;
 
         ProfileViewModel model = new ProfileViewModel { User = user, Subjects = subjects };

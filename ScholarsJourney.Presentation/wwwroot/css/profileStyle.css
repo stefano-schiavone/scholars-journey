@@ -15,12 +15,16 @@ body {
   color: #e7ecef;
 }
 
+.hidden {
+  display: none;
+}
+
 .container {
   display: flex;
   flex-direction: row;
   height: 100vh;
   width: 100vw;
-  background-color: #1d2d44;
+  background-color: #0d1321;
   display: flex;
   flex-direction: column;
   padding-left: 10%;
@@ -39,16 +43,83 @@ body {
   display: flex;
   flex-direction: column;
   height: 70vh;
+  font-size: 2rem;
 }
 
 .profile-selections-section div {
   display: flex;
+  height: 10vh;
   flex-direction: row;
-  border-top: solid 1px blue;
+  border-top: solid 1px #6a5acd;
+  justify-content: space-between;
+  align-items: center;
+  /* padding-left: 3%; */
+  /* padding-right: 3%; */
+  padding-top: 1%;
+  padding-bottom: 1%;
+  box-sizing: border-box;
+}
+
+.profile-selections-section :first-child {
+  border: none;
+}
+
+.profile-selections-section :first-child,
+.profile-selections-section :nth-child(2) {
+  padding-left: 3%;
+  padding-right: 3%;
+}
+
+#email-btn:hover {
+  text-decoration: underline;
+}
+
+#password-btn {
+  width: max-content;
 }
 
 .profile-selections-section button {
-  height: 10vh;
-  appearance: none;
+  height: 100%;
+  background-color: transparent;
+  font-size: 2rem;
+  border: none;
   background-color: none;
+  border-radius: 20px;
+  width: 100%;
+  text-align: center;
+  color: #e7ecef;
+  padding-left: 3%;
+  padding-right: 3%;
+}
+
+.profile-selections-section button:hover {
+  background-color: #1d2d44;
+}
+
+.profile-section-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+footer {
+  height: 10vh;
+  display: flex;
+  justify-content: center;
+}
+
+footer button {
+  background-color: transparent;
+  font-size: 1.5rem;
+  width: max-content;
+  padding-left: 3%;
+  padding-right: 3%;
+  height: 70%;
+  border: none;
+  background-color: none;
+  border-radius: 20px;
+  color: #e7ecef;
+}
+footer button:hover {
+  background-color: #e32331;
 }

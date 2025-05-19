@@ -2,7 +2,7 @@ namespace ScholarsJourney.Business;
 
 using Microsoft.EntityFrameworkCore;
 
-public class SubjectService : ISubjectService, ISessionSubjectService, IUserSubjectService
+public class SubjectService : ISubjectService, ISessionSubjectService
 {
     private readonly ISubjectRepository _subjectRepository;
     private readonly ISubjectUserService _subjectUserService;
@@ -229,6 +229,86 @@ public class SubjectService : ISubjectService, ISessionSubjectService, IUserSubj
             );
 
             return new List<int> { last24h, last48h, last72h };
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new InvalidOperationException(ex.Message);
+        }
+    }
+
+    public async Task<SubjectServiceResponse> GetAllSubjectsFromUserAsync(int userID)
+    {
+        try
+        {
+            List<Subject> subjectList = await _subjectRepository.GetAllSubjectsFromUserAsync(
+                userID
+            );
+            var subjectDTOs = new List<SubjectDTO>();
+
+            foreach (var s in subjectList)
+            {
+                var progress = await CalculateProgressPercentageAsync(s.SubjectID);
+                subjectDTOs.Add(
+                    new SubjectDTO
+                    {
+                        SubjectID = s.SubjectID,
+                        Title = s.Title,
+                        UserID = s.UserID,
+                        MilestoneID = s.MilestoneID,
+                        ProgressPercentage = progress,
+                    }
+                );
+            }
+
+            return new SubjectServiceResponse
+            {
+                Success = true,
+                SubjectList = subjectDTOs,
+                Message = subjectDTOs.Any() ? "Subjects found." : "No subjects found.",
+            };
+        }
+        catch (DbUpdateException ex)
+        {
+            throw new InvalidOperationException(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new InvalidOperationException(ex.Message);
+        }
+    }
+
+    public async Task<SubjectServiceResponse> GetAllSubjectsFromUserAsync(string email)
+    {
+        try
+        {
+            List<Subject> subjectList = await _subjectRepository.GetAllSubjectsFromUserAsync(email);
+            var subjectDTOs = new List<SubjectDTO>();
+
+            foreach (var s in subjectList)
+            {
+                var progress = await CalculateProgressPercentageAsync(s.SubjectID);
+                subjectDTOs.Add(
+                    new SubjectDTO
+                    {
+                        SubjectID = s.SubjectID,
+                        Title = s.Title,
+                        UserID = s.UserID,
+                        MilestoneID = s.MilestoneID,
+                        ProgressPercentage = progress,
+                    }
+                );
+            }
+
+            return new SubjectServiceResponse
+            {
+                Success = true,
+                SubjectList = subjectDTOs,
+                Message = subjectDTOs.Any() ? "Subjects found." : "No subjects found.",
+            };
+        }
+        catch (DbUpdateException ex)
+        {
+            throw new InvalidOperationException(ex.Message);
         }
         catch (InvalidOperationException ex)
         {

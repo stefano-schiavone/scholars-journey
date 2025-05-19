@@ -49,7 +49,7 @@ public class HomeController : Controller
         }
 
         // Retrieve User data
-        var userServiceResponse = await _userService.GetUserSubjectsAsync(user.UserID);
+        var userServiceResponse = await _subjectService.GetAllSubjectsFromUserAsync(user.UserID);
         if (!userServiceResponse.Success)
         {
             return RedirectToAction("Error");
@@ -77,7 +77,7 @@ public class HomeController : Controller
             await _subjectService.GetSubjectSessionsAsync(selectedSubjectID);
         if (!subjectServiceResponse.Success)
         {
-            RedirectToAction("Error");
+            return RedirectToAction("Error");
         }
 
         List<SessionDTO> selectedSubjectSessions = subjectServiceResponse.SessionList;
@@ -88,7 +88,7 @@ public class HomeController : Controller
 
         if (milestoneDTO == null)
         {
-            RedirectToAction("Error");
+            return RedirectToAction("Error");
         }
 
         List<MilestoneDTO> allMilestones = await _milestoneService.GetAllMilestonesAsync();

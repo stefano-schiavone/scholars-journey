@@ -14,19 +14,31 @@
 
 <section class="profile-selections-section">
    <div>
-      <span class="profile-section-btn" id="email-btn">Email</span>
-      <span>@Model.User.Email</span>
+      <span class="profile-section-btn" >Email</span>
+      <span id="email-btn">@Model.User.Email</span>
    </div>
    <div>
-      <button class="profile-section-btn" id="password-btn">Password</button>
-      <button>Change Password</button>
+      <span class="profile-section-btn">Password</span>
+      <button id="password-btn">Change Password</button>
    </div>
-   <button class="profile-section-btn" id="accolades-btn">Accolades</button>
-   <button class="profile-section-btn" id="subjects-btn">Subjects</button>
+   <div>
+      <button class="profile-section-btn" id="accolades-btn">
+         <span>Accolades</span>
+         <span>></span>
+      </button>
+   </div>
+   <div>
+      <button class="profile-section-btn" id="subjects-btn">
+         <span>Subjects</span>
+         <span>></span>
+      </button>
+   </div>
 </section>
 
 <footer>
-   <button>Logout</button>
+   <form asp-action="Logout" asp-controller="Account">
+      <button type="submit">Logout</button>
+   </form>
 </footer>
 
 <!-- Popups -->

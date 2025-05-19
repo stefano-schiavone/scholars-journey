@@ -28,7 +28,6 @@ builder.Services.AddScoped<IAuthenticationUserService, UserService>();
 builder.Services.AddScoped<ISubjectService, SubjectService>();
 builder.Services.AddScoped<ISubjectRepository, SubjectRepository>();
 builder.Services.AddScoped<ISessionSubjectService, SubjectService>();
-builder.Services.AddScoped<IUserSubjectService, SubjectService>();
 
 // Milestone Services and Repos
 builder.Services.AddScoped<IMilestoneService, MilestoneService>();
@@ -38,6 +37,9 @@ builder.Services.AddScoped<ISubjectMilestoneService, MilestoneService>();
 // Session Services and Repos
 builder.Services.AddScoped<ISessionService, SessionService>();
 builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+
+// Other Services
+builder.Services.AddScoped<IJwtService, JwtService>();
 
 // Logging to file
 Log.Logger = new LoggerConfiguration()

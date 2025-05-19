@@ -17,7 +17,7 @@ ViewData["Title"] = Model.MilestoneName;
          @foreach (var subject in Model.Subjects)
          {
          var isSelected = subject.SubjectID == Model.SelectedSubjectID;
-         <li class="nav-hover@(isSelected ? " selected" : "" ) subject-item" data-href="@Url.Action(" Index", "Home" ,
+         <li class="nav-hover@(isSelected ? " selected" : "" ) subject-item" data-href="@Url.Action("Index", "Home" ,
             new { subjectId=subject.SubjectID })">
             @subject.Title
          </li>

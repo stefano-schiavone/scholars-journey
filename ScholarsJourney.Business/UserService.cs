@@ -6,19 +6,16 @@ using Microsoft.Extensions.Logging;
 public class UserService : IUserService, ISubjectUserService, IAuthenticationUserService
 {
     private readonly IUserRepository _userRepository;
-    private readonly IUserSubjectService _userSubjectService;
     private readonly ILogger<UserService> _logger;
     private readonly IPasswordHasherService _passwordHasher;
 
     public UserService(
         IUserRepository userRepository,
-        IUserSubjectService userSubjectService,
         ILogger<UserService> logger,
         IPasswordHasherService passwordHasher
     )
     {
         this._userRepository = userRepository;
-        this._userSubjectService = userSubjectService;
         this._passwordHasher = passwordHasher;
         this._logger = logger;
     }
@@ -222,88 +219,6 @@ public class UserService : IUserService, ISubjectUserService, IAuthenticationUse
                 Email = user.Email,
                 IsAdmin = user.IsAdmin,
             };
-        }
-        catch (InvalidOperationException ex)
-        {
-            throw new InvalidOperationException(ex.Message);
-        }
-    }
-
-    public async Task<UserServiceResponse> GetUserSubjectsAsync(int userID)
-    {
-        try
-        {
-            List<Subject> subjectList = await _userRepository.GetAllSubjectsFromUserAsync(userID);
-            var subjectDTOs = new List<SubjectDTO>();
-
-            foreach (var s in subjectList)
-            {
-                var progress = await _userSubjectService.CalculateProgressPercentageAsync(
-                    s.SubjectID
-                );
-                subjectDTOs.Add(
-                    new SubjectDTO
-                    {
-                        SubjectID = s.SubjectID,
-                        Title = s.Title,
-                        UserID = s.UserID,
-                        MilestoneID = s.MilestoneID,
-                        ProgressPercentage = progress,
-                    }
-                );
-            }
-
-            return new UserServiceResponse
-            {
-                Success = true,
-                SubjectList = subjectDTOs,
-                Message = subjectDTOs.Any() ? "Subjects found." : "No subjects found.",
-            };
-        }
-        catch (DbUpdateException ex)
-        {
-            throw new InvalidOperationException(ex.Message);
-        }
-        catch (InvalidOperationException ex)
-        {
-            throw new InvalidOperationException(ex.Message);
-        }
-    }
-
-    public async Task<UserServiceResponse> GetUserSubjectsAsync(string email)
-    {
-        try
-        {
-            List<Subject> subjectList = await _userRepository.GetAllSubjectsFromUserAsync(email);
-            var subjectDTOs = new List<SubjectDTO>();
-
-            foreach (var s in subjectList)
-            {
-                var progress = await _userSubjectService.CalculateProgressPercentageAsync(
-                    s.SubjectID
-                );
-                subjectDTOs.Add(
-                    new SubjectDTO
-                    {
-                        SubjectID = s.SubjectID,
-                        Title = s.Title,
-                        UserID = s.UserID,
-                        MilestoneID = s.MilestoneID,
-                        ProgressPercentage = progress,
-                    }
-                );
-            }
-
-            return new UserServiceResponse
-            {
-                Success = true,
-                SubjectList = subjectDTOs,
-                Message = subjectDTOs.Any() ? "Subjects found." : "No subjects found.",
-            };
-        }
-        catch (DbUpdateException ex)
-        {
-            throw new InvalidOperationException(ex.Message);
         }
         catch (InvalidOperationException ex)
         {

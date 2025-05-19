@@ -7,4 +7,6 @@ public interface ISubjectRepository
     Task<List<Session>> GetSubjectSessionsAsync(int subjectID);
     Task<List<Subject>> GetAllSubjectsWithMilestonesAsync();
     Task<List<Subject>> GetSubjectsCreatedAfterAsync(DateTime fromTime);
+    Task<List<Subject>> GetAllSubjectsFromUserAsync(string userEmail);
+    Task<List<Subject>> GetAllSubjectsFromUserAsync(int userID);
 }
