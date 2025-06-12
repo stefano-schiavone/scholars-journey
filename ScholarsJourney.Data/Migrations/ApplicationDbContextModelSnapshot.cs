@@ -21,6 +21,32 @@ namespace ScholarsJourney.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Accolade", b =>
+                {
+                    b.Property<int>("AccoladeID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AccoladeID"));
+
+                    b.Property<string>("AccoladeImagePath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("AwardedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SubjectID")
+                        .HasColumnType("int");
+
+                    b.HasKey("AccoladeID");
+
+                    b.HasIndex("SubjectID")
+                        .IsUnique();
+
+                    b.ToTable("Accolade");
+                });
+
             modelBuilder.Entity("Milestone", b =>
                 {
                     b.Property<int>("MilestoneID")
@@ -28,6 +54,10 @@ namespace ScholarsJourney.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MilestoneID"));
+
+                    b.Property<string>("AccoladeImagePath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ImagePath")
                         .IsRequired()
@@ -94,6 +124,9 @@ namespace ScholarsJourney.Data.Migrations
                     b.Property<DateTime>("CreationDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
+
                     b.Property<int>("MilestoneID")
                         .HasColumnType("int");
 
@@ -154,6 +187,17 @@ namespace ScholarsJourney.Data.Migrations
                     b.ToTable("User");
                 });
 
+            modelBuilder.Entity("Accolade", b =>
+                {
+                    b.HasOne("Subject", "Subject")
+                        .WithOne("Accolade")
+                        .HasForeignKey("Accolade", "SubjectID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Subject");
+                });
+
             modelBuilder.Entity("Session", b =>
                 {
                     b.HasOne("Subject", "Subject")
@@ -191,6 +235,8 @@ namespace ScholarsJourney.Data.Migrations
 
             modelBuilder.Entity("Subject", b =>
                 {
+                    b.Navigation("Accolade");
+
                     b.Navigation("Sessions");
                 });
 

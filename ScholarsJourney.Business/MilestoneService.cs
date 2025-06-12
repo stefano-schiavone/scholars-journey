@@ -30,6 +30,7 @@ public class MilestoneService : IMilestoneService, ISubjectMilestoneService
                 Name = name,
                 Time = time,
                 ImagePath = String.Empty,
+                AccoladeImagePath = String.Empty,
             };
 
             int milestoneID = await _milestoneRepository.CreateMilestoneAsync(newMilestone);

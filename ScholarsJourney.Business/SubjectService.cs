@@ -7,16 +7,19 @@ public class SubjectService : ISubjectService, ISessionSubjectService
     private readonly ISubjectRepository _subjectRepository;
     private readonly ISubjectUserService _subjectUserService;
     private readonly ISubjectMilestoneService _subjectMilestoneService;
+    private readonly IAccoladeService _accoladeService;
 
     public SubjectService(
         ISubjectRepository subjectRepository,
         ISubjectUserService userSubjectService,
-        ISubjectMilestoneService subjectMilestoneService
+        ISubjectMilestoneService subjectMilestoneService,
+        IAccoladeService accoladeService
     )
     {
         this._subjectRepository = subjectRepository;
         this._subjectUserService = userSubjectService;
         this._subjectMilestoneService = subjectMilestoneService;
+        this._accoladeService = accoladeService;
     }
 
     public async Task<SubjectServiceResponse> CreateSubjectAsync(
@@ -100,6 +103,7 @@ public class SubjectService : ISubjectService, ISessionSubjectService
                 UserID = subject.UserID,
                 MilestoneID = subject.MilestoneID,
                 ProgressPercentage = await CalculateProgressPercentageAsync(subject.SubjectID),
+                IsCompleted = subject.IsCompleted,
             };
         }
         catch (InvalidOperationException ex)
@@ -256,6 +260,7 @@ public class SubjectService : ISubjectService, ISessionSubjectService
                         UserID = s.UserID,
                         MilestoneID = s.MilestoneID,
                         ProgressPercentage = progress,
+                        IsCompleted = s.IsCompleted,
                     }
                 );
             }
@@ -295,6 +300,7 @@ public class SubjectService : ISubjectService, ISessionSubjectService
                         UserID = s.UserID,
                         MilestoneID = s.MilestoneID,
                         ProgressPercentage = progress,
+                        IsCompleted = s.IsCompleted,
                     }
                 );
             }
@@ -313,6 +319,74 @@ public class SubjectService : ISubjectService, ISessionSubjectService
         catch (InvalidOperationException ex)
         {
             throw new InvalidOperationException(ex.Message);
+        }
+    }
+
+    public async Task<SubjectServiceResponse> CompleteSubjectAsync(int subjectID)
+    {
+        try
+        {
+            // Get the subject with its related data
+            Subject? subject = await _subjectRepository.GetSubjectAsync(subjectID);
+            if (subject == null)
+            {
+                return new SubjectServiceResponse
+                {
+                    Success = false,
+                    Message = "Subject not found",
+                };
+            }
+
+            // Create Accolade
+            // TODO: Remove this because it causes a circular dependancy
+            var createdAccolade = await _accoladeService.CreateAccoladeAsync(
+                new AccoladeDTO
+                {
+                    AwardedDate = DateTime.Today,
+                    SubjectID = subjectID,
+                    AccoladeImagePath = subject.Milestone.AccoladeImagePath,
+                }
+            );
+
+            if (createdAccolade == null)
+            {
+                return new SubjectServiceResponse
+                {
+                    Success = false,
+                    Message = "Could not fetch newly created subject",
+                };
+            }
+
+            // Update properties
+            subject.IsCompleted = true;
+            subject.Accolade = new Accolade
+            {
+                AwardedDate = createdAccolade.AwardedDate,
+                SubjectID = createdAccolade.SubjectID,
+                AccoladeImagePath = createdAccolade.AccoladeImagePath,
+                Subject = subject,
+            };
+
+            // Save changes
+            await _subjectRepository.UpdateSubjectAsync(subject);
+
+            return new SubjectServiceResponse
+            {
+                Success = true,
+                Message = "Subject marked as completed",
+            };
+        }
+        catch (DbUpdateException ex)
+        {
+            return new SubjectServiceResponse
+            {
+                Success = false,
+                Message = $"Database error: {ex.Message}",
+            };
+        }
+        catch (InvalidOperationException ex)
+        {
+            return new SubjectServiceResponse { Success = false, Message = ex.Message };
         }
     }
 }

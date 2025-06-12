@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ScholarsJourney.Presentation.Controllers;
@@ -19,6 +20,7 @@ public class AdminController : Controller
         this._sessionService = sessionService;
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Dashboard()
     {
         MilestoneUsageDTO mostUsedMilestones = await _subjectService.GetMostUsedMilestonesAsync();

@@ -8,15 +8,15 @@ ViewData["Stylesheet"] = "registerStyle";
 // Extract general error message if any (Key == "")
 string generalErrorMessage = ViewData.ModelState
 .Where(e => string.IsNullOrEmpty(e.Key))
-.SelectMany(e => e.Value.Errors)
+.SelectMany(e => e.Value!.Errors)
 .Select(e => e.ErrorMessage)
-.FirstOrDefault();
+.FirstOrDefault() ?? string.Empty;
 
 // Get email error if it exists
 string emailError = "Email";
 if (ViewData.ModelState.TryGetValue("Email", out var emailState) && emailState.Errors.Count > 0)
 {
-emailError = emailState.Errors[0].ErrorMessage;
+emailError = emailState.Errors[0].ErrorMessage ?? "Email";
 }
 }
 

@@ -50,6 +50,7 @@ public class SubjectServiceTest
             Name = "Beginner",
             Time = 10,
             ImagePath = String.Empty,
+            AccoladeImagePath = String.Empty,
         };
 
         _mockUserService.Setup(s => s.GetUserObjectAsync(userId)).ReturnsAsync(user);
@@ -121,6 +122,7 @@ public class SubjectServiceTest
             Name = "Milestone A",
             Time = 2,
             ImagePath = String.Empty,
+            AccoladeImagePath = String.Empty,
         };
 
         var subject = new Subject

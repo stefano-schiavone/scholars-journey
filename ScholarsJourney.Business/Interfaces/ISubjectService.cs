@@ -18,4 +18,5 @@ public interface ISubjectService
     Task<List<int>> GetAmountOfNewSubjectsAsync();
     Task<SubjectServiceResponse> GetAllSubjectsFromUserAsync(int ID);
     Task<SubjectServiceResponse> GetAllSubjectsFromUserAsync(string email);
+    Task<SubjectServiceResponse> CompleteSubjectAsync(int subjectID);
 }

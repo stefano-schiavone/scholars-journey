@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ScholarsJourney.Presentation.Models;
 
@@ -30,15 +31,14 @@ public class HomeController : Controller
         this._jwtService = jwtService;
     }
 
+    [Authorize]
     public async Task<IActionResult> Index(int? subjectID)
     {
-        string? token = Request.Cookies["AuthToken"];
-        if (string.IsNullOrEmpty(token))
-        {
-            return RedirectToAction("Login", "Account");
-        }
+        int userId = int.Parse(
+            User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value
+        );
 
-        UserDTO user = await _jwtService.ValidateJwtTokenAsync(token);
+        var user = await _userService.GetUserAsync(userId);
         if (user == null)
         {
             return RedirectToAction("Login", "Account");
@@ -109,6 +109,7 @@ public class HomeController : Controller
         return View(viewModel);
     }
 
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> CreateSubject(SubjectInputModel input)
     {
@@ -117,11 +118,11 @@ public class HomeController : Controller
             return RedirectToAction("Error");
         }
 
-        string? token = Request.Cookies["AuthToken"];
-        if (string.IsNullOrEmpty(token))
-            return RedirectToAction("Login", "Account");
+        int userId = int.Parse(
+            User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value
+        );
 
-        UserDTO user = await _jwtService.ValidateJwtTokenAsync(token);
+        var user = await _userService.GetUserAsync(userId);
         if (user == null)
             return RedirectToAction("Login", "Account");
 
@@ -142,6 +143,7 @@ public class HomeController : Controller
         return RedirectToAction("Index", new { subjectID = response.SubjectID });
     }
 
+    [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> EndSession(SessionInputModel input)
@@ -151,11 +153,11 @@ public class HomeController : Controller
             return RedirectToAction("Error");
         }
 
-        string? token = Request.Cookies["AuthToken"];
-        if (string.IsNullOrEmpty(token))
-            return RedirectToAction("Login", "Account");
+        int userId = int.Parse(
+            User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value
+        );
 
-        UserDTO user = await _jwtService.ValidateJwtTokenAsync(token);
+        var user = await _userService.GetUserAsync(userId);
         if (user == null)
             return RedirectToAction("Login", "Account");
 
@@ -174,7 +176,22 @@ public class HomeController : Controller
         if (!result.Success)
             return RedirectToAction("Error");
 
+        if (input.IsCompleted)
+        {
+            bool success = await CompleteSubject(input.SubjectID);
+            if (success)
+                return RedirectToAction("Index", null);
+            else
+                return RedirectToAction("Error");
+        }
+
         return RedirectToAction("Index", new { subjectID = input.SubjectID });
+    }
+
+    private async Task<bool> CompleteSubject(int subjectID)
+    {
+        var result = await _subjectService.CompleteSubjectAsync(subjectID);
+        return result.Success;
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

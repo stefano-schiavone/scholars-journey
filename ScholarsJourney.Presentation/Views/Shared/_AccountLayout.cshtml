@@ -16,4 +16,6 @@ var stylesheet = ViewData["Stylesheet"]?.ToString()?.Trim();
    <div class="container">
       @RenderBody()
    </div>
+
+   @RenderSection("Scripts", required: false)
 </body>

@@ -112,8 +112,8 @@ footer button {
   background-color: transparent;
   font-size: 1.5rem;
   width: max-content;
-  padding-left: 3%;
-  padding-right: 3%;
+  padding-left: 30%;
+  padding-right: 30%;
   height: 70%;
   border: none;
   background-color: none;
@@ -122,4 +122,244 @@ footer button {
 }
 footer button:hover {
   background-color: #e32331;
+  padding-left: 30%;
+  padding-right: 30%;
+}
+
+/* popup overlay */
+#popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  backdrop-filter: blur(5px);
+  background-color: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+#email-popup-overlay,
+#password-popup-overlay,
+#accolades-popup-overlay,
+#subjects-popup-overlay,
+#error-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  backdrop-filter: blur(5px);
+  background-color: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.popup-box {
+  position: relative;
+  background-color: #0d1321;
+  border: 0.2vw solid #6a5acd;
+  padding: 2vh 3vw;
+  border-radius: 1.2rem;
+  box-shadow: 0 1vh 3vh rgba(0, 0, 0, 0.3);
+  max-width: 90vw;
+  width: 25vw;
+  min-width: 280px;
+  text-align: center;
+  font-size: clamp(16px, 1.5vw, 20px);
+}
+
+.popup-box form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-box input {
+  width: 100%;
+  padding: 1vh 1vw;
+  margin: 2vh 0;
+  font-size: clamp(14px, 1.2vw, 18px);
+  background-color: #2a2a3b;
+  color: #e7ecef;
+  border: none;
+  border-radius: 0.5rem;
+}
+
+.popup-box input:focus-visible {
+  outline: 1px solid #6a5acd;
+  outline-offset: 0px;
+}
+
+.popup-box button,
+#error-popup-close-btn {
+  padding: 0.8vh 2vw;
+  font-size: clamp(14px, 1.5vw, 18px);
+  border-radius: 0.5rem;
+  background-color: #6a5acd;
+  color: #e7ecef;
+  border: none;
+  cursor: pointer;
+}
+
+#popup-close-btn {
+  position: absolute;
+  top: 1vh;
+  right: 1vw;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  min-width: 30px;
+  min-height: 30px;
+  max-width: 40px;
+  max-height: 40px;
+  border: none;
+  border-radius: 50%;
+  background-color: #e7ecef;
+  color: #0d1321;
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0.5vh 1.5vh rgba(0, 0, 0, 0.2);
+}
+
+#email-popup-close-btn,
+#password-popup-close-btn,
+#accolades-popup-close-btn,
+#subjects-popup-close-btn {
+  position: absolute;
+  top: 1vh;
+  right: 1vw;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  min-width: 30px;
+  min-height: 30px;
+  max-width: 40px;
+  max-height: 40px;
+  border: none;
+  border-radius: 50%;
+  background-color: #e7ecef;
+  color: #0d1321;
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0.5vh 1.5vh rgba(0, 0, 0, 0.2);
+}
+
+#popup-close-btn:hover {
+  background-color: #6a5acd;
+  color: #e7ecef;
+}
+
+.popup-box select {
+  width: 100%;
+  padding: 1vh 1vw;
+  margin: 2vh 0;
+  font-size: clamp(14px, 1.2vw, 18px);
+  text-align: center;
+  background-color: #2a2a3b;
+  color: #e7ecef;
+  border: none;
+  border-radius: 0.5rem;
+  appearance: none; /* Removes default arrow styling on some browsers */
+}
+
+.popup-box select:focus-visible {
+  outline: 1px solid #6a5acd;
+  outline-offset: 0px;
+}
+
+.no-style-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.no-style-btn img {
+}
+
+.completed-cell {
+  background-color: #4caf50;
+}
+
+.incomplete-cell {
+  background-color: #ffeb3b;
+}
+
+table td {
+  padding: 8px;
+  text-align: center;
+}
+
+.list-popup-box {
+  display: flex;
+  flex-direction: column;
+  max-height: 55vh; /* Adjust as needed */
+}
+
+.table-container {
+  max-height: 60vh; /* Adjust based on your needs */
+  overflow-y: auto;
+  margin: 1rem 0;
+  border: 1px solid #6a5acd;
+  border-radius: 0.5rem;
+}
+
+.table-container table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-container thead {
+  position: sticky;
+  top: 0;
+  background-color: #0d1321;
+  z-index: 1;
+}
+
+.table-container th,
+.table-container td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #2a2a3b;
+}
+
+.table-container tr:last-child td {
+  border-bottom: none;
+}
+
+/* Optional: Style the scrollbar */
+.table-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+  background: #1d2d44;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  background: #6a5acd;
+  border-radius: 4px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+  background: #7d6bdb;
 }

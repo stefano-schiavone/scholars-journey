@@ -250,4 +250,36 @@ public class UserService : IUserService, ISubjectUserService, IAuthenticationUse
             throw new InvalidOperationException(ex.Message);
         }
     }
+
+    public async Task UpdateUserEmailAsync(int userID, string newEmail)
+    {
+        var user = await _userRepository.GetUserAsync(userID);
+        if (user == null)
+        {
+            throw new ArgumentNullException($"User {userID} was not found");
+        }
+
+        // Check if new email is already taken
+        var existingUser = await _userRepository.GetUserAsync(newEmail);
+        if (existingUser != null)
+        {
+            // This one is going to be handled in Presentation layer
+            throw new InvalidDataException("Email already in use");
+        }
+
+        user.Email = newEmail;
+        await _userRepository.UpdateUserAsync(user);
+    }
+
+    public async Task UpdateUserPasswordAsync(int userID, string newPassword)
+    {
+        var user = await _userRepository.GetUserAsync(userID);
+        if (user == null)
+        {
+            throw new ArgumentNullException($"User {userID} was not found");
+        }
+
+        user.PasswordHash = _passwordHasher.HashPassword(null!, newPassword);
+        await _userRepository.UpdateUserAsync(user);
+    }
 }

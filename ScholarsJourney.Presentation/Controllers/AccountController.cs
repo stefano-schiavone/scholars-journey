@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ScholarsJourney.Presentation.Models;
 
@@ -6,22 +7,28 @@ namespace ScholarsJourney.Presentation.Controllers;
 public class AccountController : Controller
 {
     private readonly IAuthenticationService _authService;
-    private readonly IUserService _userService;
+    private readonly IAuthenticationUserService _authenticationUserService;
     private readonly ISubjectService _subjectService;
+    private readonly IUserService _userService;
+    private readonly IAccoladeService _accoladeService;
     private readonly IConfiguration _configuration;
     private readonly IJwtService _jwtService;
 
     public AccountController(
         IAuthenticationService authService,
-        IUserService userService,
+        IAuthenticationUserService authenticationUserService,
         ISubjectService subjectService,
+        IUserService userService,
+        IAccoladeService accoladeService,
         IConfiguration configuration,
         IJwtService jwtService
     )
     {
         this._authService = authService;
-        this._userService = userService;
+        this._authenticationUserService = authenticationUserService;
         this._subjectService = subjectService;
+        this._userService = userService;
+        this._accoladeService = accoladeService;
         this._configuration = configuration;
         this._jwtService = jwtService;
     }
@@ -85,7 +92,7 @@ public class AccountController : Controller
         }
 
         // Create a user in database
-        AuthResult result = await _userService.CreateUserAsync(
+        AuthResult result = await _authenticationUserService.CreateUserAsync(
             model.Name,
             model.LastName,
             model.Email,
@@ -104,15 +111,15 @@ public class AccountController : Controller
         }
     }
 
+    [HttpGet]
+    [Authorize]
     public async Task<IActionResult> Profile()
     {
-        string? token = Request.Cookies["AuthToken"];
-        if (string.IsNullOrEmpty(token))
-        {
-            return RedirectToAction("Login", "Account");
-        }
+        int userId = int.Parse(
+            User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value
+        );
 
-        UserDTO user = await _jwtService.ValidateJwtTokenAsync(token);
+        var user = await _userService.GetUserAsync(userId);
         if (user == null)
         {
             return RedirectToAction("Login", "Account");
@@ -125,14 +132,38 @@ public class AccountController : Controller
         return RedirectToAction("UserProfile");
     }
 
-    public async Task<IActionResult> UserProfile()
+    // For displaying an error:
+    // The model passed as parameter contains the ErrorMessage field already populated
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> ProfileWithError(ProfileViewModel model)
     {
-        string? token = Request.Cookies["AuthToken"];
-        if (string.IsNullOrEmpty(token))
+        int userId = int.Parse(
+            User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value
+        );
+
+        var user = await _userService.GetUserAsync(userId);
+        if (user == null)
         {
             return RedirectToAction("Login", "Account");
         }
-        UserDTO user = await _jwtService.ValidateJwtTokenAsync(token);
+        if (user.IsAdmin)
+        {
+            return RedirectToAction("AdminProfileWithError", model);
+        }
+
+        return RedirectToAction("UserProfileWithError", model);
+    }
+
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> UserProfile()
+    {
+        int userId = int.Parse(
+            User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value
+        );
+
+        var user = await _userService.GetUserAsync(userId);
         if (user == null)
         {
             return RedirectToAction("Login", "Account");
@@ -143,14 +174,173 @@ public class AccountController : Controller
         );
         List<SubjectDTO> subjects = response.SubjectList;
 
-        ProfileViewModel model = new ProfileViewModel { User = user, Subjects = subjects };
+        List<AccoladeDTO> accolades = await _accoladeService.GetAccoladesFromUserAsync(user.UserID);
+
+        ProfileViewModel model = new ProfileViewModel
+        {
+            User = user,
+            Subjects = subjects,
+            Accolades = accolades,
+        };
 
         return View("UserProfile", model);
     }
 
+    // For displaying an error:
+    // The model passed as parameter contains the ErrorMessage field already populated
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> UserProfileWithError(ProfileViewModel model)
+    {
+        int userId = int.Parse(
+            User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value
+        );
+
+        var user = await _userService.GetUserAsync(userId);
+        if (user == null)
+        {
+            return RedirectToAction("Login", "Account");
+        }
+
+        SubjectServiceResponse response = await _subjectService.GetAllSubjectsFromUserAsync(
+            user.UserID
+        );
+        List<SubjectDTO> subjects = response.SubjectList;
+
+        // Keep the error Message but also include the user and subjects
+        model.User = user;
+        model.Subjects = subjects;
+
+        return View("UserProfile", model);
+    }
+
+    [Authorize(Roles = "Admin")]
     public IActionResult AdminProfile()
     {
         return View();
+    }
+
+    // For displaying an error:
+    // The model passed as parameter contains the ErrorMessage field already populated
+    [HttpGet]
+    [Authorize(Roles = "Admin")]
+    public IActionResult AdminProfileWithError(ProfileViewModel model)
+    {
+        return View(model);
+    }
+
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> ChangeEmail(string currentEmail, string newEmail)
+    {
+        if (string.IsNullOrEmpty(newEmail))
+        {
+            ProfileViewModel model = new ProfileViewModel { ErrorMessage = "Insert a valid email" };
+            return RedirectToAction("ProfileWithError", model);
+        }
+
+        int userId = int.Parse(
+            User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value
+        );
+
+        var user = await _userService.GetUserAsync(userId);
+        if (user == null)
+        {
+            return RedirectToAction("Login", "Account");
+        }
+
+        // Check if new email is already taken
+        var existingUser = await _authenticationUserService.GetUserObjectAsync(newEmail);
+        if (existingUser != null)
+        {
+            ProfileViewModel model = new ProfileViewModel
+            {
+                ErrorMessage = "Email is already taken",
+            };
+            return RedirectToAction("ProfileWithError", model);
+        }
+
+        try
+        {
+            // Update the email
+            await _authenticationUserService.UpdateUserEmailAsync(user.UserID, newEmail);
+        }
+        catch (InvalidDataException ex)
+        {
+            ProfileViewModel model = new ProfileViewModel { ErrorMessage = ex.Message };
+            return RedirectToAction("ProfileWithError", model);
+        }
+
+        // Generate new token with updated email
+        user.Email = newEmail;
+        var newToken = await _jwtService.GenerateJwtTokenAsync(user);
+
+        // Update the cookie
+        Response.Cookies.Append(
+            "AuthToken",
+            newToken,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = false,
+                SameSite = SameSiteMode.Strict,
+            }
+        );
+
+        return RedirectToAction("Profile");
+    }
+
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword(
+        string email,
+        string currentPassword,
+        string newPassword
+    )
+    {
+        if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword))
+        {
+            ProfileViewModel model = new ProfileViewModel
+            {
+                ErrorMessage = "Both fields are required",
+            };
+            return RedirectToAction("ProfileWithError", model);
+        }
+
+        if (newPassword.Length < 3)
+        {
+            ProfileViewModel model = new ProfileViewModel
+            {
+                ErrorMessage = "New password must be at least 3 characters long",
+            };
+            return RedirectToAction("ProfileWithError", model);
+        }
+
+        int userId = int.Parse(
+            User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value
+        );
+
+        var user = await _userService.GetUserAsync(userId);
+        if (user == null)
+        {
+            return RedirectToAction("Login", "Account");
+        }
+
+        // Verify current password
+        var authResult = await _authService.AuthenticateUserAsync(email, currentPassword);
+        if (!authResult.Success)
+        {
+            ProfileViewModel model = new ProfileViewModel
+            {
+                ErrorMessage = "Current password is incorrect",
+            };
+            return RedirectToAction("ProfileWithError", model);
+        }
+
+        // Update password
+        await _authenticationUserService.UpdateUserPasswordAsync(user.UserID, newPassword);
+
+        return RedirectToAction("Profile");
     }
 
     public IActionResult Logout()

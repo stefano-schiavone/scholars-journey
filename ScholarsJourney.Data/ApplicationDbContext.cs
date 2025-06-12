@@ -6,6 +6,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Session> Session { get; set; } = null!;
     public DbSet<Subject> Subject { get; set; } = null!;
     public DbSet<Milestone> Milestone { get; set; } = null!;
+    public DbSet<Accolade> Accolade { get; set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder options)
     {

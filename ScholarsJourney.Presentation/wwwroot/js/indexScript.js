@@ -23,19 +23,26 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Timer logic
-  // TODO: Calculate the total seconds, so the user can't go on for a session past the milestone time
   let timer,
     startTime,
     elapsedTime = 0,
     isRunning = false,
     isRestarted = false,
     breakCount = 0,
-    totalSeconds = 0;
+    totalSeconds = 0,
+    timeRemaining = 0;
 
   const display = document.querySelector(".timer-display");
   const playBtn = document.querySelectorAll(".clock-btn")[0];
   const pauseBtn = document.querySelectorAll(".clock-btn")[1];
   const stopBtn = document.querySelectorAll(".clock-btn")[2];
+
+  // Helper to get elapsed time in seconds
+  function GetElapsedTimeInSeconds() {
+    return Math.floor(
+      (elapsedTime + (isRunning ? Date.now() - startTime : 0)) / 1000,
+    );
+  }
 
   function updateDisplay() {
     const time = elapsedTime + (isRunning ? Date.now() - startTime : 0);
@@ -49,10 +56,24 @@ document.addEventListener("DOMContentLoaded", () => {
       .toString()
       .padStart(2, "0");
     display.textContent = `${hours}:${minutes}:${seconds}`;
+
+    // If Milestone is hit
+    if (GetElapsedTimeInSeconds() >= timeRemaining) {
+      document.getElementById("isCompleted").value = "true";
+      document.getElementById("popup-title").textContent = "Congratulations!";
+      document.getElementById("end-session-btn").textContent = "Confirm";
+      document.getElementById("session-popup-close-btn").style.display = "none";
+      stopTimer();
+    }
   }
 
+  let hasPlayedOnce = false;
   function playTimer() {
+    if (!hasPlayedOnce) {
+      timeRemaining = milestoneTimeInSeconds - getTotalSessionSeconds();
+    }
     if (!isRunning) {
+      hasPlayedOnce = true;
       isRunning = true;
       isRestarted = true;
       startTime = Date.now();
@@ -135,7 +156,11 @@ document.addEventListener("DOMContentLoaded", () => {
   pauseBtn.addEventListener("click", pauseTimer);
   stopBtn.addEventListener("click", stopTimer);
 
-  updateDisplay();
+  function getTotalSessionSeconds() {
+    return sessionTimes.reduce((sum, val) => sum + val, 0);
+  }
+
+  // updateDisplay();
 
   // Logic for Session Creation pop-up
   const sessionPopup = document.getElementById("session-popup-overlay");
@@ -146,30 +171,17 @@ document.addEventListener("DOMContentLoaded", () => {
     disableButtons(false);
   }
 
-  sessionCloseBtn.addEventListener("click", resumeAfterPopupClose);
   sessionPopup.addEventListener("click", (e) => {
     if (e.target === sessionPopup) {
-      resumeAfterPopupClose();
+      const isCompleted =
+        document.getElementById("isCompleted").value == "true";
+      if (!isCompleted) {
+        sessionPopup.classList.add("hidden");
+      }
     }
   });
 
   sessionCloseBtn.addEventListener("click", () => {
-    sessionPopup.classList.add("hidden");
-  });
-
-  sessionPopup.addEventListener("click", (e) => {
-    if (e.target === sessionPopup) {
-      sessionPopup.classList.add("hidden");
-    }
-  });
-
-  const sessionForm = document.getElementById("session-form");
-  sessionForm.addEventListener("submit", (e) => {
-    resetDisplay();
-    elapsedTime = 0;
-    breakCount = 0;
-    isRunning = false;
-    disableButtons(false);
     sessionPopup.classList.add("hidden");
   });
 });

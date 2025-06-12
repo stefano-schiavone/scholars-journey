@@ -1,3 +1,5 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -6,6 +8,9 @@ using ScholarsJourney.Data;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
+JwtSecurityTokenHandler.DefaultOutboundClaimTypeMap.Clear();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -28,6 +33,7 @@ builder.Services.AddScoped<IAuthenticationUserService, UserService>();
 builder.Services.AddScoped<ISubjectService, SubjectService>();
 builder.Services.AddScoped<ISubjectRepository, SubjectRepository>();
 builder.Services.AddScoped<ISessionSubjectService, SubjectService>();
+builder.Services.AddScoped<IAccoladeSubjectService, SubjectLookupService>();
 
 // Milestone Services and Repos
 builder.Services.AddScoped<IMilestoneService, MilestoneService>();
@@ -37,6 +43,10 @@ builder.Services.AddScoped<ISubjectMilestoneService, MilestoneService>();
 // Session Services and Repos
 builder.Services.AddScoped<ISessionService, SessionService>();
 builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+
+// Accolade Services and Repos
+builder.Services.AddScoped<IAccoladeService, AccoladeService>();
+builder.Services.AddScoped<IAccoladeRepository, AccoladeRepository>();
 
 // Other Services
 builder.Services.AddScoped<IJwtService, JwtService>();
@@ -55,17 +65,34 @@ builder
     .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.RequireHttpsMetadata = builder.Environment.IsDevelopment() ? false : true; // Adjust for prod
+        options.RequireHttpsMetadata = !builder.Environment.IsDevelopment(); // Slight cleanup
         options.SaveToken = true;
+
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                // Read JWT from cookie (named "AuthToken")
+                var token = context.Request.Cookies["AuthToken"];
+                if (!string.IsNullOrEmpty(token))
+                {
+                    context.Token = token;
+                }
+                return Task.CompletedTask;
+            },
+        };
+
         options.TokenValidationParameters = new TokenValidationParameters
         {
+            NameClaimType = ClaimTypes.NameIdentifier,
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateLifetime = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"], // Accessing Configuration via builder.Configuration
-            ValidAudience = builder.Configuration["Jwt:Audience"], // Accessing Configuration via builder.Configuration
+            ValidateIssuerSigningKey = true, // You forgot this important line
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!) // Accessing Configuration via builder.Configuration
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)
             ),
         };
     });

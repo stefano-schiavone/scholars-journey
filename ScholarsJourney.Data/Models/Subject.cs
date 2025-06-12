@@ -8,6 +8,8 @@ public class Subject
     public required string Title { get; set; }
     public required DateTime CreationDate { get; set; }
 
+    public bool IsCompleted { get; set; } = false;
+
     // Foreign Keys
     public int UserID { get; set; }
     public int MilestoneID { get; set; }
@@ -18,4 +20,7 @@ public class Subject
 
     // Navigation property for the Session (one-to-many)
     public ICollection<Session> Sessions { get; set; } = new List<Session>();
+
+    // Navigation property (one-to-one)
+    public Accolade? Accolade { get; set; }
 }

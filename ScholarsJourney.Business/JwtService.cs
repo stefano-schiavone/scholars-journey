@@ -30,9 +30,10 @@ public class JwtService : IJwtService
     {
         var claims = new[]
         {
-            new Claim(JwtRegisteredClaimNames.Sub, userDTO.Email), // Use Sub for email
+            new Claim(JwtRegisteredClaimNames.Sub, userDTO.UserID.ToString()), // Use Sub for email
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            new Claim(ClaimTypes.NameIdentifier, userDTO.UserID.ToString()), // Use NameIdentifier for user ID
+            new Claim(ClaimTypes.Email, userDTO.Email), // Store email separately
+            new Claim(ClaimTypes.Role, userDTO.IsAdmin ? "Admin" : "User"),
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));

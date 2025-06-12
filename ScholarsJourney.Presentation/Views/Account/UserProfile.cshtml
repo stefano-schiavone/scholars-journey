@@ -8,14 +8,18 @@
 
 
 <section class="header-section">
-   <img src="" alt="Profile Picture">
+   <form asp-action="Index" asp-controller="Home">
+      <button class="no-style-btn" type="submit">
+         <img src="" alt="Logo">
+      </button>
+   </form>
    <h1 class="profile-name"></h1>
 </section>
 
 <section class="profile-selections-section">
    <div>
       <span class="profile-section-btn" >Email</span>
-      <span id="email-btn">@Model.User.Email</span>
+      <span id="email-btn">@Model.User!.Email</span>
    </div>
    <div>
       <span class="profile-section-btn">Password</span>
@@ -42,18 +46,77 @@
 </footer>
 
 <!-- Popups -->
-<div id="accolades-popup-overlay" class="hidden">
+<div id="email-popup-overlay" class="hidden">
    <div class="popup-box">
+      <form asp-action="ChangeEmail" asp-controller="Account" method="post">
+         <h2>Change Email Address</h2>
+         <input required type="text" name="newEmail">
+         <input type="hidden" value="@Model.User.Email" name="currentEmail">
+         <button type="submit">Submit</button>
+         <button type="button" id="email-popup-close-btn">X</button>
+      </form>
+   </div>
+</div>
+
+<div id="password-popup-overlay" class="hidden">
+   <div class="popup-box">
+      <form asp-action="ChangePassword" asp-controller="Account" method="post">
+         <h2>Change Password</h2>
+         <input required type="password" placeholder="Current Password" name="currentPassword">
+         <input required type="password" placeholder="New Password" name="newPassword">
+         <input type="hidden" value="@Model.User.Email" name="email">
+         <button type="submit">Submit</button>
+         <button type="button" id="password-popup-close-btn">X</button>
+      </form>
+   </div>
+</div>
+
+<div id="accolades-popup-overlay" class="hidden">
+   <div class="popup-box list-popup-box">
       <h2>Accolades</h2>
-      <!-- Show accolades -->
+      @foreach(var accolade in Model.Accolades){
+         <div class="accolade-card">
+            <img src="@accolade.AccoladeImagePath" alt="">
+            <span>@accolade.AwardedDate.ToString("dd/MM/yyyy")</span>
+         </div>
+      }
       <button id="accolades-popup-close-btn">X</button>
    </div>
 </div>
 
 <div id="subjects-popup-overlay" class="hidden">
-   <div class="popup-box">
+   <div class="popup-box list-popup-box">
       <h2>Subjects</h2>
-      <!-- Show subjects -->
+      <div class="table-container">
+         <table>
+            <thead>
+               <tr>
+                  <th>Title</th>
+                  <th>Completed</th>
+               </tr>
+            </thead>
+            <tbody>
+            @foreach(var subject in Model.Subjects){
+               <tr>
+                  <td>@subject.Title</td>
+                  <td style="background-color: @(subject.IsCompleted ? "#4CAF50" : "#FFEB3B")"></td>
+               </tr>
+            }
+            </tbody>
+         </table>
+      </div>
       <button id="subjects-popup-close-btn">X</button>
    </div>
 </div>
+
+<div id="error-popup-overlay" class="@(Model.ErrorMessage == null ? "hidden" : "")">
+   <div class="popup-box">
+      <h2>@Model.ErrorMessage</h2>
+      <button id="error-popup-close-btn">Ok</button>
+   </div>
+</div>
+
+
+@section Scripts{
+   <script src="~/js/profileScript.js"></script>
+}
