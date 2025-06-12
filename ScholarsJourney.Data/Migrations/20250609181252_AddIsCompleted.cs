@@ -1,5 +1,4 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -16,24 +15,30 @@ namespace ScholarsJourney.Data.Migrations
                 table: "Subject",
                 type: "bit",
                 nullable: false,
-                defaultValue: false);
+                defaultValue: false
+            );
 
             migrationBuilder.AddColumn<string>(
                 name: "AccoladeImagePath",
                 table: "Milestone",
                 type: "nvarchar(max)",
                 nullable: false,
-                defaultValue: "");
+                defaultValue: ""
+            );
 
             migrationBuilder.CreateTable(
                 name: "Accolade",
                 columns: table => new
                 {
-                    AccoladeID = table.Column<int>(type: "int", nullable: false)
+                    AccoladeID = table
+                        .Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     AwardedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    AccoladeImagePath = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    SubjectID = table.Column<int>(type: "int", nullable: false)
+                    AccoladeImagePath = table.Column<string>(
+                        type: "nvarchar(max)",
+                        nullable: false
+                    ),
+                    SubjectID = table.Column<int>(type: "int", nullable: false),
                 },
                 constraints: table =>
                 {
@@ -43,29 +48,27 @@ namespace ScholarsJourney.Data.Migrations
                         column: x => x.SubjectID,
                         principalTable: "Subject",
                         principalColumn: "SubjectID",
-                        onDelete: ReferentialAction.Cascade);
-                });
+                        onDelete: ReferentialAction.Cascade
+                    );
+                }
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_Accolade_SubjectID",
                 table: "Accolade",
                 column: "SubjectID",
-                unique: true);
+                unique: true
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "Accolade");
+            migrationBuilder.DropTable(name: "Accolade");
 
-            migrationBuilder.DropColumn(
-                name: "IsCompleted",
-                table: "Subject");
+            migrationBuilder.DropColumn(name: "IsCompleted", table: "Subject");
 
-            migrationBuilder.DropColumn(
-                name: "AccoladeImagePath",
-                table: "Milestone");
+            migrationBuilder.DropColumn(name: "AccoladeImagePath", table: "Milestone");
         }
     }
 }

@@ -9,6 +9,7 @@ public class SubjectServiceTest
     private Mock<ISubjectRepository> _mockSubjectRepository = null!;
     private Mock<ISubjectUserService> _mockUserService = null!;
     private Mock<ISubjectMilestoneService> _mockMilestoneService = null!;
+    private Mock<IAccoladeService> _mockAccoladeService = null!;
     private SubjectService _subjectService = null!;
 
     [TestInitialize]
@@ -17,11 +18,13 @@ public class SubjectServiceTest
         _mockSubjectRepository = new Mock<ISubjectRepository>();
         _mockUserService = new Mock<ISubjectUserService>();
         _mockMilestoneService = new Mock<ISubjectMilestoneService>();
+        _mockAccoladeService = new Mock<IAccoladeService>();
 
         _subjectService = new SubjectService(
             _mockSubjectRepository.Object,
             _mockUserService.Object,
-            _mockMilestoneService.Object
+            _mockMilestoneService.Object,
+            _mockAccoladeService.Object
         );
     }
 

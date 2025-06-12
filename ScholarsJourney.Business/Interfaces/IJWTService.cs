@@ -1,5 +1,5 @@
 public interface IJwtService
 {
-    Task<string> GenerateJwtTokenAsync(UserDTO userDTO);
+    string GenerateJwtTokenAsync(UserDTO userDTO, bool isRefreshToken = false);
     Task<UserDTO> ValidateJwtTokenAsync(string token);
 }

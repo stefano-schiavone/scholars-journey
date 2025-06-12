@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ScholarsJourney.Presentation.Models;
@@ -13,6 +14,7 @@ public class AccountController : Controller
     private readonly IAccoladeService _accoladeService;
     private readonly IConfiguration _configuration;
     private readonly IJwtService _jwtService;
+    private readonly IWebHostEnvironment _environment;
 
     public AccountController(
         IAuthenticationService authService,
@@ -21,7 +23,8 @@ public class AccountController : Controller
         IUserService userService,
         IAccoladeService accoladeService,
         IConfiguration configuration,
-        IJwtService jwtService
+        IJwtService jwtService,
+        IWebHostEnvironment environment
     )
     {
         this._authService = authService;
@@ -31,6 +34,7 @@ public class AccountController : Controller
         this._accoladeService = accoladeService;
         this._configuration = configuration;
         this._jwtService = jwtService;
+        this._environment = environment;
     }
 
     [HttpGet]
@@ -59,7 +63,7 @@ public class AccountController : Controller
         {
             // Log in the user and redirect
             // Generate JWT token
-            var token = await _jwtService.GenerateJwtTokenAsync(result.User!); // I know .User isnt null because it is always assigned when the operation is a success
+            var token = _jwtService.GenerateJwtTokenAsync(result.User!); // I know .User isnt null because it is always assigned when the operation is a success
 
             // Set the token in a cookie or send it in the response
             Response.Cookies.Append(
@@ -109,6 +113,34 @@ public class AccountController : Controller
             ModelState.AddModelError(result.Key, result.Message!);
             return View(model);
         }
+    }
+
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> RefreshToken()
+    {
+        var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+        var user = await _userService.GetUserAsync(userId);
+
+        if (user == null)
+        {
+            return Unauthorized();
+        }
+
+        var newToken = _jwtService.GenerateJwtTokenAsync(user);
+
+        Response.Cookies.Append(
+            "AuthToken",
+            newToken,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = !_environment.IsDevelopment(),
+                SameSite = SameSiteMode.Strict,
+            }
+        );
+
+        return Ok(new { token = newToken });
     }
 
     [HttpGet]
@@ -273,7 +305,7 @@ public class AccountController : Controller
 
         // Generate new token with updated email
         user.Email = newEmail;
-        var newToken = await _jwtService.GenerateJwtTokenAsync(user);
+        var newToken = _jwtService.GenerateJwtTokenAsync(user);
 
         // Update the cookie
         Response.Cookies.Append(

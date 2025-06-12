@@ -26,29 +26,31 @@ public class JwtService : IJwtService
         this._logger = logger;
     }
 
-    public Task<string> GenerateJwtTokenAsync(UserDTO userDTO)
+    public string GenerateJwtTokenAsync(UserDTO userDTO, bool isRefreshToken = false)
     {
         var claims = new[]
         {
-            new Claim(JwtRegisteredClaimNames.Sub, userDTO.UserID.ToString()), // Use Sub for email
+            new Claim(JwtRegisteredClaimNames.Sub, userDTO.UserID.ToString()),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            new Claim(ClaimTypes.Email, userDTO.Email), // Store email separately
+            new Claim(ClaimTypes.Email, userDTO.Email),
             new Claim(ClaimTypes.Role, userDTO.IsAdmin ? "Admin" : "User"),
+            new Claim("isRefreshToken", isRefreshToken.ToString()),
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
         var token = new JwtSecurityToken(
             _configuration["Jwt:Issuer"],
             _configuration["Jwt:Audience"],
             claims,
-            expires: DateTime.Now.AddDays(1),
+            expires: isRefreshToken
+                ? DateTime.Now.AddDays(7) // Longer expiry for refresh token
+                : DateTime.Now.AddMinutes(15), // Shorter expiry for access token
             signingCredentials: creds
         );
 
-        _logger.LogInformation("Generated Token: {Token}", token);
-
-        return Task.FromResult(new JwtSecurityTokenHandler().WriteToken(token));
+        return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
     public Task<UserDTO> ValidateJwtTokenAsync(string token)

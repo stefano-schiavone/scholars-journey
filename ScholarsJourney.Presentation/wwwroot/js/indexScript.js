@@ -1,28 +1,59 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Logic for subject buttons
-  document.querySelectorAll(".subject-item").forEach((item) => {
-    item.addEventListener("click", () => {
-      const href = item.getAttribute("data-href");
-      if (href) {
-        window.location.href = href;
+  // JWT Token Refresh Implementation
+  let lastActivityTime = Date.now();
+  let refreshTimeout;
+  let isTimerRunning = false;
+
+  function startRefreshTimer() {
+    // Clear existing timeout
+    if (refreshTimeout) {
+      clearTimeout(refreshTimeout);
+    }
+
+    // Set new timeout to refresh 1 minute before token expires (14 minutes)
+    refreshTimeout = setTimeout(refreshToken, 14 * 60 * 1000);
+  }
+
+  async function refreshToken() {
+    try {
+      const response = await fetch("/Account/RefreshToken", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        startRefreshTimer(); // Reset the timer
+      } else {
+        console.error("Token refresh failed");
+        // Handle failed refresh (e.g., redirect to login)
+        window.location.href = "/Account/Login";
       }
-    });
-  });
+    } catch (error) {
+      console.error("Token refresh failed:", error);
+    }
+  }
 
-  // Logic for pop up
-  const newSubjectBtn = document.getElementById("newSubject-button");
-  const popupOverlay = document.getElementById("popup-overlay");
-  const popupCloseBtn = document.getElementById("popup-close-btn");
+  // Track user activity
+  function trackActivity() {
+    lastActivityTime = Date.now();
+    if (isTimerRunning) {
+      startRefreshTimer();
+    }
+  }
 
-  newSubjectBtn.addEventListener("click", () => {
-    popupOverlay.classList.remove("hidden");
-  });
+  document.addEventListener("mousemove", trackActivity);
+  document.addEventListener("keypress", trackActivity);
+  document.addEventListener("click", trackActivity);
 
-  popupCloseBtn.addEventListener("click", () => {
-    popupOverlay.classList.add("hidden");
-  });
+  // Start refresh timer when page loads
+  startRefreshTimer();
 
-  // Timer logic
+  // Original Timer Logic with modifications
+  const display = document.querySelector(".timer-display");
+  const playBtn = document.querySelectorAll(".clock-btn")[0];
+  const pauseBtn = document.querySelectorAll(".clock-btn")[1];
+  const stopBtn = document.querySelectorAll(".clock-btn")[2];
+
   let timer,
     startTime,
     elapsedTime = 0,
@@ -32,12 +63,6 @@ document.addEventListener("DOMContentLoaded", () => {
     totalSeconds = 0,
     timeRemaining = 0;
 
-  const display = document.querySelector(".timer-display");
-  const playBtn = document.querySelectorAll(".clock-btn")[0];
-  const pauseBtn = document.querySelectorAll(".clock-btn")[1];
-  const stopBtn = document.querySelectorAll(".clock-btn")[2];
-
-  // Helper to get elapsed time in seconds
   function GetElapsedTimeInSeconds() {
     return Math.floor(
       (elapsedTime + (isRunning ? Date.now() - startTime : 0)) / 1000,
@@ -57,7 +82,6 @@ document.addEventListener("DOMContentLoaded", () => {
       .padStart(2, "0");
     display.textContent = `${hours}:${minutes}:${seconds}`;
 
-    // If Milestone is hit
     if (GetElapsedTimeInSeconds() >= timeRemaining) {
       document.getElementById("isCompleted").value = "true";
       document.getElementById("popup-title").textContent = "Congratulations!";
@@ -75,27 +99,27 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!isRunning) {
       hasPlayedOnce = true;
       isRunning = true;
+      isTimerRunning = true;
       isRestarted = true;
       startTime = Date.now();
       timer = setInterval(updateDisplay, 1000);
       playBtn.disabled = true;
-      toggleNavbarState(true); // Disable navbar items
+      toggleNavbarState(true);
+
+      // Ensure token refresh is active when timer starts
+      startRefreshTimer();
     }
   }
 
   function pauseTimer() {
     if (isRunning) {
       isRunning = false;
+      isTimerRunning = false;
       elapsedTime += Date.now() - startTime;
       clearInterval(timer);
       playBtn.disabled = false;
       breakCount += 1;
     }
-  }
-
-  function resetDisplay() {
-    toggleNavbarState(false);
-    display.textContent = "00:00:00";
   }
 
   function stopTimer() {
@@ -115,9 +139,15 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("numberOfBreaks").value = breakCount;
       document.getElementById("sessionTime").value = formatTime(totalSeconds);
       document.getElementById("timeInSeconds").value = totalSeconds;
-
-      sessionPopup.classList.remove("hidden");
     }
+
+    isTimerRunning = false;
+  }
+
+  // Rest of your existing functions remain the same
+  function resetDisplay() {
+    toggleNavbarState(false);
+    display.textContent = "00:00:00";
   }
 
   function formatTime(seconds) {
@@ -144,7 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
     navItems.forEach((item) => {
       if (isDisabled) {
         item.classList.add("disabled");
-        item.disabled = true; // Also disable buttons to prevent click events
+        item.disabled = true;
       } else {
         item.classList.remove("disabled");
         item.disabled = false;
@@ -160,9 +190,28 @@ document.addEventListener("DOMContentLoaded", () => {
     return sessionTimes.reduce((sum, val) => sum + val, 0);
   }
 
-  // updateDisplay();
+  // Original DOM event listeners for popups and navigation
+  document.querySelectorAll(".subject-item").forEach((item) => {
+    item.addEventListener("click", () => {
+      const href = item.getAttribute("data-href");
+      if (href) {
+        window.location.href = href;
+      }
+    });
+  });
 
-  // Logic for Session Creation pop-up
+  const newSubjectBtn = document.getElementById("newSubject-button");
+  const popupOverlay = document.getElementById("popup-overlay");
+  const popupCloseBtn = document.getElementById("popup-close-btn");
+
+  newSubjectBtn.addEventListener("click", () => {
+    popupOverlay.classList.remove("hidden");
+  });
+
+  popupCloseBtn.addEventListener("click", () => {
+    popupOverlay.classList.add("hidden");
+  });
+
   const sessionPopup = document.getElementById("session-popup-overlay");
   const sessionCloseBtn = document.getElementById("session-popup-close-btn");
 
