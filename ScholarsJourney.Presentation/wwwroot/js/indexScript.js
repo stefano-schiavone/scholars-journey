@@ -10,8 +10,8 @@ document.addEventListener("DOMContentLoaded", () => {
       clearTimeout(refreshTimeout);
     }
 
-    // Set new timeout to refresh 1 minute before token expires (14 minutes)
-    refreshTimeout = setTimeout(refreshToken, 14 * 60 * 1000);
+    // Refresh token every 10 minutes
+    refreshTimeout = setTimeout(refreshToken, 10 * 60 * 1000);
   }
 
   async function refreshToken() {
@@ -23,6 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (response.ok) {
         startRefreshTimer(); // Reset the timer
+        console.log("Refreshed correctly");
       } else {
         console.error("Token refresh failed");
         // Handle failed refresh (e.g., redirect to login)
@@ -50,6 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Original Timer Logic with modifications
   const display = document.querySelector(".timer-display");
+  const zenDisplay = document.getElementById("zen-mode-timer");
   const playBtn = document.querySelectorAll(".clock-btn")[0];
   const pauseBtn = document.querySelectorAll(".clock-btn")[1];
   const stopBtn = document.querySelectorAll(".clock-btn")[2];
@@ -81,21 +83,25 @@ document.addEventListener("DOMContentLoaded", () => {
       .toString()
       .padStart(2, "0");
     display.textContent = `${hours}:${minutes}:${seconds}`;
+    zenDisplay.textContent = `${hours}:${minutes}:${seconds}`;
 
     if (GetElapsedTimeInSeconds() >= timeRemaining) {
       document.getElementById("isCompleted").value = "true";
       document.getElementById("popup-title").textContent = "Congratulations!";
       document.getElementById("end-session-btn").textContent = "Confirm";
       document.getElementById("session-popup-close-btn").style.display = "none";
+      zenOverlay.classList.add("hidden");
       stopTimer();
     }
   }
 
   let hasPlayedOnce = false;
   function playTimer() {
+    console.log("TEST");
     if (!hasPlayedOnce) {
       timeRemaining = milestoneTimeInSeconds - getTotalSessionSeconds();
     }
+    console.log(isRunning);
     if (!isRunning) {
       hasPlayedOnce = true;
       isRunning = true;
@@ -148,6 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function resetDisplay() {
     toggleNavbarState(false);
     display.textContent = "00:00:00";
+    zenDisplay.textContent = "00:00:00";
   }
 
   function formatTime(seconds) {
@@ -231,6 +238,20 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   sessionCloseBtn.addEventListener("click", () => {
-    sessionPopup.classList.add("hidden");
+    resumeAfterPopupClose();
+  });
+
+  // Zen Mode Overlay
+  const zenOverlay = document.getElementById("zen-mode-overlay");
+  const zenModeBtn = document.getElementById("zen-mode-btn");
+
+  zenModeBtn.addEventListener("click", () => {
+    zenOverlay.classList.remove("hidden");
+  });
+
+  zenOverlay.addEventListener("click", (e) => {
+    if (e.target === zenOverlay) {
+      zenOverlay.classList.add("hidden");
+    }
   });
 });

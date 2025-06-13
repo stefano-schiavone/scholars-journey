@@ -80,6 +80,22 @@ builder
                 }
                 return Task.CompletedTask;
             },
+            OnAuthenticationFailed = context =>
+            {
+                context.Response.StatusCode = 401;
+                return Task.CompletedTask;
+            },
+            OnChallenge = context =>
+            {
+                context.HandleResponse();
+                context.Response.Redirect("/Account/Login");
+                return Task.CompletedTask;
+            },
+            OnForbidden = context =>
+            {
+                context.Response.Redirect("/Account/Login");
+                return Task.CompletedTask;
+            },
         };
 
         options.TokenValidationParameters = new TokenValidationParameters

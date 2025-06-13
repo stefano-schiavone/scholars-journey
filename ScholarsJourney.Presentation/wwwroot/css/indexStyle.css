@@ -447,3 +447,26 @@ main {
 .clock-btn:hover {
   background-color: #6a5acd;
 }
+
+/* Zen Mode Overlay */
+#zen-mode-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(79, 65, 172, 0.96);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+  color: white;
+  font-size: 3em;
+}
+
+#zen-mode-timer {
+  font-size: 10rem;
+  color: white;
+  font-family: monospace;
+  margin-bottom: 2rem;
+}
