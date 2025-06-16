@@ -15,4 +15,7 @@ public interface IUserService
     Task<UserDTO?> GetUserAsync(int userID);
     Task<UserDTO?> GetUserAsync(string email);
     Task<List<int>> GetAmountOfNewUsersAsync();
+    Task<List<UserDTO>> GetAllUsersAsync();
+    Task UpdateUserAsync(UserDTO user);
+    Task DeleteUserAsync(int userID);
 }

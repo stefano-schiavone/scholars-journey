@@ -67,9 +67,13 @@ public class HomeController : Controller
             selectedSubject = subjects.FirstOrDefault();
         }
 
+        List<MilestoneDTO> allMilestones = await _milestoneService.GetAllMilestonesAsync();
+
         if (selectedSubject == null)
         {
-            return View(new SubjectViewModel { Subjects = subjects });
+            return View(
+                new SubjectViewModel { Subjects = subjects, AllMilestones = allMilestones }
+            );
         }
 
         int selectedSubjectID = selectedSubject.SubjectID;
@@ -90,8 +94,6 @@ public class HomeController : Controller
         {
             return RedirectToAction("Error");
         }
-
-        List<MilestoneDTO> allMilestones = await _milestoneService.GetAllMilestonesAsync();
 
         // I wil use var to allow in the future more view models to be implemented
         var viewModel = new SubjectViewModel()

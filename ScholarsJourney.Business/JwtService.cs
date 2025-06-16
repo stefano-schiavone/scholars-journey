@@ -45,8 +45,8 @@ public class JwtService : IJwtService
             _configuration["Jwt:Audience"],
             claims,
             expires: isRefreshToken
-                ? DateTime.Now.AddDays(7) // Longer expiry for refresh token
-                : DateTime.Now.AddMinutes(15), // Shorter expiry for access token
+                ? DateTime.UtcNow.AddDays(7) // Longer expiry for refresh token
+                : DateTime.UtcNow.AddMinutes(15), // Shorter expiry for access token
             signingCredentials: creds
         );
 

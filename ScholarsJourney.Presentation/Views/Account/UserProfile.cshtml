@@ -74,12 +74,14 @@
 <div id="accolades-popup-overlay" class="hidden">
    <div class="popup-box list-popup-box">
       <h2>Accolades</h2>
-      @foreach(var accolade in Model.Accolades){
+      <section id="accolade-container">
+         @foreach(var accolade in Model.Accolades){
          <div class="accolade-card">
             <img src="@accolade.AccoladeImagePath" alt="">
             <span>@accolade.AwardedDate.ToString("dd/MM/yyyy")</span>
          </div>
-      }
+         }
+      </section>
       <button id="accolades-popup-close-btn">X</button>
    </div>
 </div>

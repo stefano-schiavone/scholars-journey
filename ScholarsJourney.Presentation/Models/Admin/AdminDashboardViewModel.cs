@@ -1,4 +1,4 @@
-public class DashboardViewModel
+public class AdminDashboardViewModel
 {
     public List<string> MilestoneLabels { get; set; } = new List<string>();
     public List<int> MilestoneCounts { get; set; } = new List<int>();

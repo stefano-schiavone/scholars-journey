@@ -12,7 +12,6 @@
          <!-- TODO: Add logo before text like ChatGPT -->
          New Subject
       </button>
-      <a asp-action="Profile" asp-controller="Account" class="nav-hover">PROFILE TEMPORARY</a>
       <h3>Subjects</h3>
       <ul>
          @foreach (var subject in Model.Subjects)
@@ -26,8 +25,12 @@
              }
          }
       </ul>
+      <section class="account-btn-section">
+         <a asp-action="Profile" asp-controller="Account" class="nav-hover"><b>Account</b></a>
+      </section>
    </nav>
 </aside>
+
 <main>
    <section id="content">
       <!-- Mlestone card -->
@@ -36,7 +39,8 @@
             <h2>@Model.MilestoneName</h2>
             <span>@Model.MilestoneTime hours</span>
          </div>
-         <img src="@Model.ImagePath" alt="Milestone-image 512x208" class="milestone-img" />
+         <!-- Milestone Image 512x208 -->
+         <img src="@Model.ImagePath" class="milestone-img" />
          <div class="progress-info">
             @{
             var roundedProgress = Math.Round(Model.ProgressPercentage, 1);
@@ -51,10 +55,10 @@
       <article class="clock-box">
          <span class="timer-display">00:00:00</span>
          <div class="timer-controls">
-            <button class="clock-btn">▶️</button>
-            <button class="clock-btn">⏸️</button>
-            <button class="clock-btn">⏹️</button>
-            <button class="clock-btn" id="zen-mode-btn" >⛶</button>
+            <button class="clock-btn">&#x23F5;</button> <!-- Play ⯈ -->
+            <button class="clock-btn">&#x23F8;</button> <!-- Pause ⏸ -->
+            <button class="clock-btn">&#x23F9;</button> <!-- Stop ⏹ -->
+            <button class="clock-btn" id="zen-mode-btn">&#x26F6;</button> <!-- Fullscreen ⛶ -->
          </div>
       </article>
    </section>
@@ -85,6 +89,7 @@
       </table>
    </section>
 </main>
+
 <div id="popup-overlay" class="hidden">
    <div class="popup-box">
       <h2>Add a New Subject</h2>
@@ -103,6 +108,7 @@
       <button id="popup-close-btn">X</button>
    </div>
 </div>
+
 <div id="session-popup-overlay" class="hidden">
    <div class="popup-box">
       <h2 id="popup-title">End Session</h2>

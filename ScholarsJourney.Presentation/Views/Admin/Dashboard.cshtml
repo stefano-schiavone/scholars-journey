@@ -1,4 +1,4 @@
-@model DashboardViewModel
+@model AdminDashboardViewModel
 @using System.Text.Json
 
 @{
@@ -11,19 +11,24 @@ ViewData["Title"] = "Admin Dashboard";
       <!-- TODO: Add logo before text like ChatGPT -->
       <h3>Menu</h3>
       <ul>
-         <li class="nav-hover subject-item" data-href="@Url.Action(" Dashboard", "Admin" )">
+         <li class="nav-hover subject-item" data-href="@Url.Action("Dashboard", "Admin" )">
             Statistics
          </li>
-         <li class="nav-hover subject-item" data-href="@Url.Action(" Users", "Admin" )">
+         <li class="nav-hover subject-item" data-href="@Url.Action("Users", "Admin" )">
             Users
          </li>
-         <li class="nav-hover subject-item" data-href="@Url.Action(" CreateAdmins", "Admin" )">
+         <li class="nav-hover subject-item">
             Create Admins
          </li>
-         <li class="nav-hover subject-item" data-href="@Url.Action(" CreateMilestones", "Admin" )">
+         <li class="nav-hover subject-item">
             Create Milestones
          </li>
       </ul>
+      <footer>
+         <form asp-action="Logout" asp-controller="Account">
+            <button type="submit">Logout</button>
+         </form>
+      </footer>
    </nav>
 </aside>
 <main>
@@ -83,12 +88,12 @@ ViewData["Title"] = "Admin Dashboard";
 </main>
 
 @section Scripts {
-    <script type="application/json" id="milestone-data">
-        @Html.Raw(JsonSerializer.Serialize(new {
-            labels = Model.MilestoneLabels,
-            counts = Model.MilestoneCounts
-        }))
-    </script>
-    <script src="~/js/adminDashboardScript.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   <script type="application/json" id="milestone-data">
+      @Html.Raw(JsonSerializer.Serialize(new {
+         labels = Model.MilestoneLabels,
+         counts = Model.MilestoneCounts
+      }))
+   </script>
+   <script src="~/js/adminDashboardScript.js"></script>
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 }

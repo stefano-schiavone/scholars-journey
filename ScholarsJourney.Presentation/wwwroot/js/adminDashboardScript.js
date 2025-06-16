@@ -30,4 +30,13 @@ document.addEventListener("DOMContentLoaded", () => {
       },
     },
   });
+
+  document.querySelectorAll(".subject-item").forEach((item) => {
+    item.addEventListener("click", () => {
+      const href = item.getAttribute("data-href");
+      if (href) {
+        window.location.href = href;
+      }
+    });
+  });
 });

@@ -1,5 +1,3 @@
-@RenderSection("Scripts", required: false)
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -7,15 +5,17 @@
    <meta charset="utf-8" />
    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
    <title>@ViewData["Title"] - ScholarsJourney.Presentation</title>
-   <script type="importmap"></script>
    <link rel="stylesheet" href="~/css/indexStyle.css" />
-   <link rel="stylesheet" href="~/css/adminDashboardStyle.css" />
+   <link rel="stylesheet" href="~/css/Admin/adminDashboardStyle.css" />
+   <link rel="stylesheet" href="~/css/Admin/adminUserStyle.css" />
 </head>
 
 <body>
    <div id="aside-main-container">
       @RenderBody()
    </div>
+
+   @RenderSection("Scripts", required: false)
 </body>
 
 </html>

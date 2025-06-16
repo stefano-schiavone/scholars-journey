@@ -1,0 +1,110 @@
+@model AdminUserViewModel
+@using System.Text.Json
+
+@{
+   Layout = "~/Views/Shared/_AdminLayout.cshtml";
+   ViewData["Title"] = "Users";
+}
+
+<aside>
+   <nav>
+      <!-- TODO: Add logo before text like ChatGPT -->
+      <h3>Menu</h3>
+      <ul>
+         <li class="nav-hover subject-item" data-href="@Url.Action("Dashboard", "Admin" )">
+            Statistics
+         </li>
+         <li class="nav-hover subject-item" data-href="@Url.Action("Users", "Admin" )">
+            Users
+         </li>
+         <li class="nav-hover subject-item">
+            Create Admins
+         </li>
+         <li class="nav-hover subject-item">
+            Create Milestones
+         </li>
+      </ul>
+      <footer>
+         <form asp-action="Logout" asp-controller="Account">
+            <button type="submit">Logout</button>
+         </form>
+      </footer>
+   </nav>
+</aside>
+<main>
+   <section class="all-users-container">
+      <h2>All Users</h2>
+      <div class="table-container">
+         <table class="user-table">
+            <thead>
+               <tr>
+                  <th>User ID</th>
+                  <th>Name</th>
+                  <th>Last Name</th>
+                  <th>Email</th>
+                  <th>Is Admin</th>
+               </tr>
+            </thead>
+            <tbody>
+               @foreach (var user in Model.Users)
+               {
+                  <tr class="user-row" data-user='@Html.Raw(JsonSerializer.Serialize(user))'>
+                     <td>@user.UserID</td>
+                     <td>@user.Name</td>
+                     <td>@user.LastName</td>
+                     <td>@user.Email</td>
+                     <td>@(user.IsAdmin ? "Yes" : "No")</td>
+                  </tr>
+               }
+            </tbody>
+         </table>
+</div>
+
+   </section>
+</main>
+
+<div id="user-popup-overlay" class="hidden">
+   <div class="popup-box">
+      <h2>Edit User</h2>
+      <form id="userForm" asp-controller="Admin" asp-action="UpdateOrDeleteUser" method="post">
+         <input type="hidden" id="UserID" name="UserID" />
+
+         <label for="Name">Name</label>
+         <input type="text" id="Name" name="Name" readonly required />
+
+         <label for="LastName">Last Name</label>
+         <input type="text" id="LastName" name="LastName" readonly required />
+
+         <label for="Email">Email</label>
+         <input type="email" id="Email" name="Email" readonly required />
+
+         <label for="IsAdmin">Admin</label>
+         <select id="IsAdmin" name="IsAdmin" disabled>
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+         </select>
+
+         <div class="radio-group">
+            <div class="radio-label-container">
+               <input type="radio" id="updateAction" value="Update" name="ActionType" checked>
+               <label for="updateAction">Update</label>
+            </div>
+            <div class="radio-label-container">
+               <input type="radio" id="deleteAction" value="Delete" name="ActionType">
+               <label for="deleteAction">Delete</label>
+            </div>
+            <div class="radio-label-container">
+               <input type="radio" id="suspendAction" value="Suspend" name="ActionType" disabled >
+               <label for="suspendAction" class="disabled-label">Suspend</label>
+            </div>
+         </div>
+
+         <button type="submit">Submit</button>
+      </form>
+      <button id="user-popup-close-btn">X</button>
+   </div>
+</div>
+
+@section Scripts {
+   <script src="~/js/adminUserScript.js"></script>
+}

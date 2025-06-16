@@ -434,14 +434,23 @@ main {
 }
 
 .clock-btn {
-  font-size: 1.2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+
+  font-size: 1.6rem;
+  font-family: monospace;
+  width: 2.8rem;
+  height: 2.8rem;
+
   background-color: #515459;
   color: #ffffff;
   border: none;
   border-radius: 0.5rem;
-  padding: 0.4rem 0.8rem;
   cursor: pointer;
   transition: background-color 0.2s ease;
+  padding-top: 3%;
 }
 
 .clock-btn:hover {
@@ -469,4 +478,27 @@ main {
   color: white;
   font-family: monospace;
   margin-bottom: 2rem;
+}
+
+/* Account Page Button */
+aside nav a.nav-hover {
+  display: flex;
+  align-items: center;
+  height: 5vh;
+  font-size: clamp(18px, 2vw, 22px);
+  width: 70%;
+  margin-left: 15%;
+  margin-right: 15%;
+  border-radius: 0.909091em;
+  color: #e7ecef;
+  text-decoration: none;
+  background-color: transparent;
+  margin-bottom: 5%;
+  text-align: center;
+  justify-content: center;
+}
+
+.account-btn-section {
+  background-color: transparent;
+  padding-top: 5%;
 }

@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.IdentityModel.Tokens;
 using ScholarsJourney.Business;
 using ScholarsJourney.Data;
@@ -59,6 +60,16 @@ Log.Logger = new LoggerConfiguration()
 
 builder.Logging.ClearProviders();
 builder.Logging.AddSerilog();
+
+var keyPath = Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+    "ScholarsJourneyKeys"
+);
+
+builder
+    .Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(keyPath))
+    .SetApplicationName("ScholarsJourney");
 
 // Configure JWT authentication
 builder
@@ -124,13 +135,15 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseStaticFiles();
 app.UseRouting();
+app.UseAuthentication(); // Authentication middleware is first
+app.UseAuthorization(); // Authorization middleware
 
 app.UseSession();
 
 // Authentication and Authorization middleware
-app.UseAuthentication(); // Ensure authentication middleware is first
-app.UseAuthorization(); // Authorization middleware
 
 app.MapStaticAssets();
 

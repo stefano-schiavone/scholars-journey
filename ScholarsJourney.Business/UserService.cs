@@ -282,4 +282,43 @@ public class UserService : IUserService, ISubjectUserService, IAuthenticationUse
         user.PasswordHash = _passwordHasher.HashPassword(null!, newPassword);
         await _userRepository.UpdateUserAsync(user);
     }
+
+    public async Task<List<UserDTO>> GetAllUsersAsync()
+    {
+        List<User> users = await _userRepository.GetAllUsersAsync();
+
+        List<UserDTO> userDTOs = users
+            .Select(u => new UserDTO
+            {
+                UserID = u.UserID,
+                Name = u.Name,
+                LastName = u.LastName,
+                Email = u.Email,
+                IsAdmin = u.IsAdmin,
+            })
+            .ToList();
+
+        return userDTOs;
+    }
+
+    public async Task UpdateUserAsync(UserDTO userDTO)
+    {
+        var user = await _userRepository.GetUserAsync(userDTO.UserID);
+        if (user == null)
+        {
+            throw new ArgumentNullException($"User {userDTO.UserID} was not found");
+        }
+
+        user.Name = userDTO.Name;
+        user.LastName = userDTO.LastName;
+        user.Email = userDTO.Email;
+        user.IsAdmin = userDTO.IsAdmin;
+
+        await _userRepository.UpdateUserAsync(user);
+    }
+
+    public async Task DeleteUserAsync(int userID)
+    {
+        await _userRepository.DeleteUserAsync(userID);
+    }
 }
