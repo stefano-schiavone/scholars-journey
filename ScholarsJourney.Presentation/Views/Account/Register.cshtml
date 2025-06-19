@@ -1,23 +1,30 @@
 @model ScholarsJourney.Presentation.Models.RegisterViewModel
 
 @{
-Layout = "~/Views/Shared/_AccountLayout.cshtml";
-ViewData["Title"] = "Register";
-ViewData["Stylesheet"] = "registerStyle";
+   Layout = "~/Views/Shared/_AccountLayout.cshtml";
+   ViewData["Title"] = "Register";
+   ViewData["Stylesheet"] = "registerStyle";
+   
+   // Extract general error message if any (Key == "")
+   string generalErrorMessage = ViewData.ModelState
+   .Where(e => string.IsNullOrEmpty(e.Key))
+   .SelectMany(e => e.Value!.Errors)
+   .Select(e => e.ErrorMessage)
+   .FirstOrDefault() ?? string.Empty;
+   
+   // Get email error if it exists
+   string emailError = "Email";
+   if (ViewData.ModelState.TryGetValue("Email", out var emailState) && emailState.Errors.Count > 0)
+   {
+      emailError = emailState.Errors[0].ErrorMessage ?? "Email";
+   }
 
-// Extract general error message if any (Key == "")
-string generalErrorMessage = ViewData.ModelState
-.Where(e => string.IsNullOrEmpty(e.Key))
-.SelectMany(e => e.Value!.Errors)
-.Select(e => e.ErrorMessage)
-.FirstOrDefault() ?? string.Empty;
-
-// Get email error if it exists
-string emailError = "Email";
-if (ViewData.ModelState.TryGetValue("Email", out var emailState) && emailState.Errors.Count > 0)
-{
-emailError = emailState.Errors[0].ErrorMessage ?? "Email";
-}
+   // Get password error if it exists
+   string passwordError = "Enter your password";
+   if (ViewData.ModelState.TryGetValue("Password", out var passwordState) && passwordState.Errors.Count > 0)
+   {
+       passwordError = passwordState.Errors[0].ErrorMessage ?? "Enter your password";
+   }
 }
 
 <div class="image-section">
@@ -35,7 +42,7 @@ emailError = emailState.Errors[0].ErrorMessage ?? "Email";
          <input type="text" placeholder="Last Name" asp-for="LastName" required />
       </div>
       <input type="email" asp-for="Email" placeholder="@emailError" required />
-      <input type="password" placeholder="Enter your password" asp-for="Password" required />
+      <input type="password" placeholder="@passwordError" asp-for="Password" required />
       <button type="submit">Create Account</button>
    </form>
 </div>

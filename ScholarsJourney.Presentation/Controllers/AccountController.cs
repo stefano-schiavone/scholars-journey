@@ -54,8 +54,20 @@ public class AccountController : Controller
         var result = await _authService.AuthenticateUserAsync(model.Email, model.Password);
         if (!result.Success)
         {
-            // Show login failure message
             ModelState.AddModelError(result.Key, result.Message!);
+
+            if (result.Key == "Email")
+            {
+                // Remove only the attempted value, not the errors
+                if (ModelState.ContainsKey("Email"))
+                {
+                    var entry = ModelState["Email"];
+                    entry!.RawValue = null;
+                    entry.AttemptedValue = null;
+                }
+
+                model.Email = ""; // just in case
+            }
 
             return View(model);
         }
@@ -111,6 +123,20 @@ public class AccountController : Controller
         else
         {
             ModelState.AddModelError(result.Key, result.Message!);
+
+            if (result.Key == "Email")
+            {
+                // Remove only the attempted value, not the errors
+                if (ModelState.ContainsKey("Email"))
+                {
+                    var entry = ModelState["Email"];
+                    entry!.RawValue = null;
+                    entry.AttemptedValue = null;
+                }
+
+                model.Email = ""; // just in case
+            }
+
             return View(model);
         }
     }

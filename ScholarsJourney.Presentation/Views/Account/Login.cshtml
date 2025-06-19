@@ -1,27 +1,30 @@
 @model ScholarsJourney.Presentation.Models.LoginViewModel
 
 @{
-Layout = "~/Views/Shared/_AccountLayout.cshtml";
-ViewData["Title"] = "Login";
-ViewData["Stylesheet"] = "loginStyle";
+    Layout = "~/Views/Shared/_AccountLayout.cshtml";
+    ViewData["Title"] = "Login";
+    ViewData["Stylesheet"] = "loginStyle";
 
-// Extract the first ModelState error (if any) that has no specific key
-string? generalErrorMessage = ViewData.ModelState
-.Where(e => string.IsNullOrEmpty(e.Key))
-.SelectMany(e => e.Value!.Errors)
-.Select(e => e.ErrorMessage)
-.FirstOrDefault();
+    // General (non-field) error
+    string? generalErrorMessage = ViewData.ModelState
+        .Where(e => string.IsNullOrEmpty(e.Key))
+        .SelectMany(e => e.Value!.Errors)
+        .Select(e => e.ErrorMessage)
+        .FirstOrDefault();
 
-// Get email error if it exists
-string emailError = ViewData.ModelState.TryGetValue("Email", out var emailState) && emailState.Errors.Count > 0
-? emailState.Errors[0].ErrorMessage
-: "Email";
+    // Email error placeholder
+    string emailError = "Email";
+    if (ViewData.ModelState.TryGetValue("Email", out var emailState) && emailState.Errors.Count > 0)
+    {
+        emailError = emailState.Errors[0].ErrorMessage ?? "Email";
+    }
 
-// Get password error if it exists
-string passwordError = ViewData.ModelState.TryGetValue("Password", out var passwordState) && passwordState.Errors.Count
-> 0
-? passwordState.Errors[0].ErrorMessage
-: "Enter your password";
+    // Password error placeholder
+    string passwordError = "Enter your password";
+    if (ViewData.ModelState.TryGetValue("Password", out var passwordState) && passwordState.Errors.Count > 0)
+    {
+        passwordError = passwordState.Errors[0].ErrorMessage ?? "Enter your password";
+    }
 }
 
 <div class="image-section">

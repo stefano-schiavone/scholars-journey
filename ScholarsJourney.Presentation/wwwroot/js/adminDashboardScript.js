@@ -14,8 +14,8 @@ document.addEventListener("DOMContentLoaded", () => {
         {
           label: "Milestones Used",
           data: data,
-          backgroundColor: "rgba(54, 162, 235, 0.6)",
-          borderColor: "rgba(54, 162, 235, 1)",
+          backgroundColor: "rgba(54, 162, 235, 0.6)", // original blue
+          borderColor: "rgba(54, 162, 235, 1)", // original blue
           borderWidth: 1,
         },
       ],
@@ -24,8 +24,29 @@ document.addEventListener("DOMContentLoaded", () => {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
+        x: {
+          ticks: {
+            color: "#e7ecef", // label text color
+          },
+          grid: {
+            color: "#0d1321", // grid line color
+          },
+        },
         y: {
           beginAtZero: true,
+          ticks: {
+            color: "#e7ecef", // numbers color
+          },
+          grid: {
+            color: "#0d1321", // grid line color
+          },
+        },
+      },
+      plugins: {
+        legend: {
+          labels: {
+            color: "#e7ecef", // legend text color
+          },
         },
       },
     },

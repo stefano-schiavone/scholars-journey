@@ -338,7 +338,6 @@ public class SubjectService : ISubjectService, ISessionSubjectService
             }
 
             // Create Accolade
-            // TODO: Remove this because it causes a circular dependancy
             var createdAccolade = await _accoladeService.CreateAccoladeAsync(
                 new AccoladeDTO
                 {
